@@ -1,0 +1,344 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Alias8_Live – Ableton script</title><style>body{background:#0d0f13;color:#d8dde6;font:16px/1.55 -apple-system,Helvetica,Arial,sans-serif;max-width:1100px;margin:0 auto;padding:24px 16px}
+h1,h2,h3{color:#fff}a{color:#3ec9b0}code{background:#1c2029;padding:1px 5px;border-radius:4px;font-size:.92em}
+pre{background:#1c2029;padding:12px;border-radius:8px;overflow:auto}pre code{padding:0}
+table{border-collapse:collapse;margin:12px 0;font-size:.9em;display:block;overflow-x:auto}th,td{border:1px solid #2c3240;padding:6px 9px;vertical-align:top;text-align:left}
+th{background:#1a1f28;color:#fff}tr:nth-child(even) td{background:#12151b}strong{color:#fff}</style></head><body><h1>Alias8_Live – Ableton Live 12 script for the Livid Alias 8</h1>
+<p>Five pages, one job each. Turn the encoder to change page (bank 1–5); the top button row shows the page colour. The order below is the default: <code>PAGE_ORDER</code> in <code>settings.py</code> (section 0) puts them on other banks, and can repeat a page on up to 15 banks.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Page 1 · Perform</th>
+<th>Page 2 · Track</th>
+<th>Page 3 · Returns</th>
+<th>Page 4 · Master</th>
+<th>Page 5 · Mix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Columns</td>
+<td>tracks + <code>!</code> returns on the right</td>
+<td>tracks + one column per <code>!</code>/<code>#</code> return on the right</td>
+<td>every return except <code>-…</code> ones, from the left</td>
+<td>8 tracks</td>
+<td>8 tracks</td>
+</tr>
+<tr>
+<td>Top knobs</td>
+<td>Rack macro 1 (Filter Freq) · <code>!</code>: return macro 1</td>
+<td><strong>Selected track's</strong> macros 1–8</td>
+<td><strong>Selected return's</strong> macros 1–8</td>
+<td><strong>Master</strong> macros 1–8</td>
+<td><strong>Pan</strong></td>
+</tr>
+<tr>
+<td>Second knobs</td>
+<td>Rack macro 2 (Filter Res) · <code>!</code>: return macro 2</td>
+<td>Selected track's macros 9–16</td>
+<td>Selected return's macros 9–16</td>
+<td>Master macros 9–16</td>
+<td><strong>Width</strong> (rack macro 13)</td>
+</tr>
+<tr>
+<td>Faders</td>
+<td>Volume · <code>!</code>: return volume · <strong>while a return's bottom button is held: the sends to that return</strong></td>
+<td>Volume · <strong>return columns: the selected track's send</strong> to that return</td>
+<td><strong>The selected return's send into the return in that column</strong> (own column: its volume)</td>
+<td>Track volume</td>
+<td>Volume</td>
+</tr>
+<tr>
+<td>Master fader</td>
+<td>Master volume</td>
+<td>same</td>
+<td>same</td>
+<td>same</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Top buttons</td>
+<td><strong>Tap = mute</strong> (red), <strong>hold = solo</strong> (blue)</td>
+<td>same</td>
+<td>same (the returns)</td>
+<td>same</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Bottom buttons</td>
+<td><strong>Tap = select</strong>, <strong>hold = arm</strong> (groups: fold), <strong>double-tap = go to the Track page</strong> (also on Master and Mix) · <code>!</code>: <strong>hold = send layer, double-tap = go to the Returns page</strong></td>
+<td>same · return columns: select the return</td>
+<td><strong>Tap = select the return</strong></td>
+<td>same as page 1</td>
+<td>same as page 1</td>
+</tr>
+<tr>
+<td>Top row colour</td>
+<td>unlit</td>
+<td>teal</td>
+<td>yellow</td>
+<td>blue</td>
+<td>green</td>
+</tr>
+<tr>
+<td>Encoder (CC mode)</td>
+<td>Scroll tracks</td>
+<td>Scroll</td>
+<td>Scroll</td>
+<td><strong>Tempo</strong></td>
+<td>Scroll</td>
+</tr>
+</tbody>
+</table>
+<h2>Page 1 · Perform</h2>
+<p>The page you play on. Tracks: filter frequency and resonance (rack macros 1–2) on the knobs, volume on the faders.</p>
+<p>Every <code>!</code> return gets a column on the right (up to 4, <code>MAX_RETURN_COLUMNS</code>): macro 1, macro 2 and the return's volume (<code>RETURN_COLUMN</code>).</p>
+<p><strong>Send layer:</strong> hold a return's bottom button and the track faders set how much each track sends to that return. The held button lights white, the tracks' top buttons blink yellow, and Live's status bar says "faders = sends to …". Let go and the faders are volume again. The faders pick up (they do nothing until they reach the current send or volume), so nothing jumps when you switch. The return buttons on page 1 don't change the track selected in Live, so page 2 keeps your track; they only choose which return page 3 shows. <code>HOLD_RETURN_SENDS = False</code> turns the layer off; <code>LAYER_BLINK_ON</code> / <code>LAYER_BLINK_OFF</code> set the timing.</p>
+<p><strong>Send layer on the Returns page:</strong> hold a return's bottom button and the top buttons become the 8 tracks (from where you're scrolled), in their colours; the faders set each track's send to that return. Tap a top button = mute (the button goes dark), hold = solo. The return's button blinks in its own colour; the other returns keep theirs. Let go and the faders are the sends between the returns again. <strong>Double-tap</strong> the return to lock the layer (both hands for the faders); tap it again to unlock, or tap another return to move the lock there. The faders pick up. <code>RETURNS_SEND_LAYER = False</code> turns it off. The viewer shows the tracks with their send as the bar, and the fader legend says SEND → … .</p>
+<p><strong>Double-tap to jump (Perform, Master and Mix pages):</strong> double-tap a track's bottom button and it's selected and the Alias 8 switches to the Track page (its rack on the knobs); double-tap a return's bottom button and it switches to the Returns page with that return. The script switches the controller's bank itself (sysex <code>ALIAS8_SET_BANK_SYSEX</code>). <code>DOUBLE_TAP_JUMP_PAGES</code> (section 2 of settings.py) lists the pages where it works, <code>()</code> = nowhere; <code>DOUBLE_TAP_SECONDS</code> sets how quick the two taps must be.</p>
+<p>On the Perform page the Scribble Strip shows the two knobs of every column (macro 1 and 2, or the return's own macros) straight above its button, in the track's colour. The Mix page shows the same way: pan (the arc grows from the centre) and width for every track. In portrait both pages show channel strips instead, two rows of four: each column's two knobs (with their macro names), a tall volume bar beside them (with the level meter, gain reduction, a blue S when soloed and a red dot when armed), the name below and the controller column number top left. A muted strip is grey, the selected one has a white outline; each row has its fader legend above.</p>
+<h2>Page 2 · Track</h2>
+<p>All 16 knobs are the selected track's rack macros. The last columns belong to the <code>!</code> and <code>#</code> returns, left to right (Send A first; up to 8, <code>MAX_TRACK_PAGE_RETURNS</code>): the fader sets the selected track's send to that return, the top button mutes/solos the return, and the bottom button selects the return, so the knobs show its macros (the return faders then show the return volumes). Tap a track's button to go back.</p>
+<p>The page follows the track you select (bottom buttons, or with the mouse); Live's status bar shows its name.</p>
+<p><strong>The rack layout</strong> (every instrument rack: Bass, Lead, Pad, Kick, Snare, Mid/Perc, Textural · Add, Textural · Process). Knob N is always macro N of the track's outer rack:</p>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+<th>7</th>
+<th>8</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Top (macros 1–8)</td>
+<td>Filter Freq</td>
+<td>Filter Res</td>
+<td>Filter Mod Amount</td>
+<td>Filter Mod Rate</td>
+<td>Comp Dry/Wet</td>
+<td>Comp Threshold</td>
+<td>Comp Attack</td>
+<td>Comp Release</td>
+</tr>
+<tr>
+<td>Bottom (macros 9–16)</td>
+<td>Character (hero)</td>
+<td>Character (partner)</td>
+<td>Character</td>
+<td>Character</td>
+<td><strong>Stereo Width</strong></td>
+<td>Insert FX Amount</td>
+<td>Insert FX Time/Size</td>
+<td>Cleanup EQ</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Four groups: <strong>Tone / filter</strong> 1–4 and <strong>Dynamics</strong> 5–8 are the same on every rack; <strong>Character</strong> 9–12 changes per instrument; <strong>Space / cleanup</strong> 13–16 has Width on 13 and Cleanup EQ on 16 everywhere, the insert effect on 14–15. The Scribble Strip shows them by role: Tone blue, Dynamics green, Character orange, Space purple.</li>
+<li><strong>Return racks</strong> have their own four roles: <strong>Space</strong> 1–4 (size or time, decay or feedback, pre-delay or blur, density or weight), <strong>Colour</strong> 5–8 (tail brightness, movement, one signature control), <strong>Sidechain</strong> 9–12 (a sidechained compressor that pushes the tail down while the source plays), <strong>Output</strong> 13–16 (width, tail drive, performance filter, cleanup). On the Returns page the viewer names the groups this way, in the same colours by position as the track racks: Space blue, Colour orange, Sidechain green, Output purple.</li>
+<li><strong>The Master rack</strong> has <strong>Filter</strong> 1–4 (Filter Freq, Res, LFO Amount, LFO Rate), <strong>Glue</strong> 5–8 (Glue Compressor Dry/Wet, Threshold, Attack, Release), <strong>Drive</strong> 9–12 (Drive, Drive Dry/Wet, Gain Low, Gain High) and <strong>Output</strong> 13–16 (Width, Limiter Gain, Limiter Ceiling, Bass Mono). On the Master page the viewer uses these names, in the colours of the matching track roles (Filter blue, Glue green, Drive orange, Output purple).</li>
+<li>Clockwise always means more (brighter, more compression, wider, more effect); the script passes the full range and never inverts a knob.</li>
+<li>A macro with nothing mapped (e.g. 14–15 on the Kick rack) is empty: its knob does nothing and the viewer shows it empty (<code>EMPTY_MACROS_OFF</code>, Live 11 or newer).</li>
+<li>MIDI Effect Racks are passed over: the script uses the first instrument, drum or audio effect rack on the track (<code>SKIP_MIDI_RACKS</code>, section 4 of settings.py).</li>
+</ul>
+<h2>Page 3 · Returns</h2>
+<p><strong>Every return</strong> from the far left (up to 8), except returns named with a <code>-</code> in front (e.g. <code>-Sidechain Bus</code>, <code>RETURN_SKIP_PREFIX</code>); the <code>!</code> and <code>#</code> marks don't matter here. Tap a bottom button to choose the return the 16 knobs control (macros 1–16 of its first rack). The faders set how much the selected return sends into the return in each column; in its own column the fader is its volume. Live turns return-to-return sends off by default: right-click a send on the return and enable it first. Careful with two returns sending into each other: that can feed back.</p>
+<h2>Page 4 · Master</h2>
+<p>All 16 knobs are the macros of the first rack on the Master track. 8 tracks, faders = volume. The encoder changes the tempo here.</p>
+<h2>Page 5 · Mix</h2>
+<p>8 tracks: pan, width and volume. Width is macro 8 of the track's rack named <strong>Mix</strong> (<code>MIX_RACK_NAME</code>, <code>MIX_RACK_MACRO</code>; it may sit inside another rack or be hidden with "-"); a track without one uses macro <code>MIX_WIDTH_MACRO</code> of its first rack.</p>
+<h2>Everywhere</h2>
+<p>On every page, the <strong>selected track's bottom button gives a short white flash</strong> once a second (a white track flashes dark). In <code>settings.py</code>, <code>SELECT_BLINK_ON</code> and <code>SELECT_BLINK_OFF</code> set how many seconds it shows its colour and how long the flash is (0.85 and 0.15 by default), <code>SELECT_BLINK_COLOR</code> the flash colour (<code>OFF</code> = the old dark blink); <code>SELECT_BLINK = False</code> turns it off.</p>
+<p>Armed tracks blink fast on every page (<code>ARM_BLINK_ON</code> / <code>ARM_BLINK_OFF</code> in <code>settings.py</code>, 0.2 s each; <code>ARM_BLINK = False</code> = steady red). Arming <strong>and</strong> disarming need the 0.4 s hold, so a quick touch never disarms a track.</p>
+<p><strong>Feedback in Live's status bar:</strong> while you turn a knob or move a fader, the status bar shows what it controls and the value, e.g. "Bass - Cutoff 64 %" (<code>SHOW_VALUES</code>). If a control is waiting for pickup, it says which way to turn it ("turn up to 72 %", <code>PICKUP_HINTS</code>), and the column's bottom button flashes white once when it catches the value (<code>CATCH_FLASH_TICKS</code>). All knobs and faders are handled by the script with pickup, so nothing jumps when you change page or track.</p>
+<p><strong>Skipped tracks:</strong> tracks whose name starts with <strong>-</strong> (e.g. <code>-Resample</code>, <code>-Reference</code>) are left out of the columns and the scrolling (<code>TRACK_SKIP_PREFIX</code>). Tracks inside a folded group are left out too, so a folded group takes one column; hold its bottom button to fold or unfold it.</p>
+<p><strong>Auto-off:</strong> a device inside a rack whose Dry/Wet is on a macro (e.g. Echo's Delay Level, Chorus, Hybrid's Reverb, ChowTape's Tape knob, the Duck depth) is switched off when the macro turns it fully dry, and on again when you turn it up – from the Alias 8, the mouse or automation. Devices you switch off yourself stay off until their Dry/Wet moves; one whose Device On is mapped is left alone. <code>AUTO_OFF</code> (True/False), <code>AUTO_OFF_BELOW</code> (1 = below 1 of 127) and <code>AUTO_OFF_NAMES</code> (which parameter names count) in section 7.</p>
+<p><strong>Scroll position</strong> is saved in the Live set, so the same tracks are on the controller when you open it again (<code>REMEMBER_SCROLL</code>).</p>
+<p>Top buttons, every page: a short press toggles mute (on a soloed track it just ends the solo, and mute stays as it was), holding the button for 0.4 s toggles solo (it switches as soon as the time has passed, so you feel it while holding). Blue = soloed, red = muted. <code>HOLD_SECONDS</code> in <code>settings.py</code> sets the hold time.</p>
+<p>Solo and arm follow Live's <strong>Exclusive</strong> Solo/Arm settings (Settings → Record, Warp &amp; Launch).</p>
+<h2>Return tracks</h2>
+<p>The first character of a return's name decides where it shows up:</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>On the controller</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>!Echo</code></td>
+<td>A column on the right of page 1 (with the send layer), a send column on page 2, and on page 3</td>
+</tr>
+<tr>
+<td><code>#Hall</code></td>
+<td>A send column on page 2, and on page 3 (no column on page 1)</td>
+</tr>
+<tr>
+<td>no mark</td>
+<td>Not on pages 1 and 2, but on page 3</td>
+</tr>
+<tr>
+<td><code>-Name</code></td>
+<td>Not on the controller at all</td>
+</tr>
+</tbody>
+</table>
+<p>Send A, B, C … are the <code>!</code> and <code>#</code> returns together, in Live's order. The letter Live puts in front of a return ("A-#Shimmer") is ignored, so the mark is the first character of the name you type. Rename a return, add or delete one, and the layout changes straight away. Settings: <code>COLUMN_PREFIX</code>, <code>SEND_PREFIX</code>, <code>MAX_RETURN_COLUMNS</code>, <code>RETURN_COLUMN</code> in <code>settings.py</code>.</p>
+<p><strong>Return tracks need a rack:</strong> on each return, select the effect(s) and press <strong>Cmd+G</strong> to put them in an Audio Effect Rack, then map the parameters to macros (right-click a parameter → Map to Macro). Macros 1–2 are on the <code>!</code> columns of page 1, and all 16 on page 3.</p>
+<p>"Rack macros" are the macro knobs of the <strong>first rack</strong> on the track (the outer rack, normally the first device). If a track has no rack, its knobs do nothing. Page 4 needs a rack as the first rack on the <strong>Master</strong> track. Macros 9–16: in the rack, click the macro-count button (left side of the rack) and choose 16 to show them.</p>
+<p>Ableton has about 70 track colours, but the Alias 8 only has 7, so each track gets the closest one (orange → red, purple → pink, grey → white).</p>
+<h2>1. Prepare the controller (once)</h2>
+<ol>
+<li>Open the Livid editor and connect the Alias 8.</li>
+<li>Click <strong>setup wizard</strong> → choose <strong>Ableton script (Alias8_Live)</strong> → <strong>Next</strong> → <strong>Apply</strong>. This writes the layout to <strong>banks 1–5</strong> (each bank of the Alias 8 has its own mapping, and the script uses five pages).</li>
+<li>Press <strong>save to device</strong>.</li>
+</ol>
+<p>This sets knobs to CC 1–16, faders to CC 17–24, the master fader to CC 25, buttons to notes 0–15 (momentary), bank 1–15 to channels 1–15, the colour map the script uses, button lights controlled by Ableton, and the encoder's CC mode to CC 42, relative.</p>
+<h2>2. Install the script (once)</h2>
+<ol>
+<li>Quit Ableton Live.</li>
+<li>In Finder, go to your <strong>Music</strong> folder → <strong>Ableton</strong> → <strong>User Library</strong>. If there's no <strong>Remote Scripts</strong> folder inside it, create one (exactly that name).</li>
+<li>Copy the <strong>Alias8_Live</strong> folder into <strong>Remote Scripts</strong>. It should end up at:
+   <code>~/Music/Ableton/User Library/Remote Scripts/Alias8_Live/</code></li>
+<li>Start Live. Open <strong>Settings → Link, Tempo &amp; MIDI</strong>:</li>
+<li><strong>Control Surface:</strong> <code>Alias8_Live</code>, <strong>Input:</strong> Alias 8, <strong>Output:</strong> Alias 8.</li>
+<li>In the MIDI ports list, for the Alias 8 <strong>input</strong>: switch <strong>Remote</strong> off. That avoids clashes with old manual MIDI mappings. Keep <strong>Track</strong> on only if you play notes from it.</li>
+<li><strong>Takeover Mode</strong> doesn't matter: the script does its own pickup for every knob and fader.</li>
+<li>If you had MIDI‑mapped these knobs or faders yourself before, delete those mappings (MIDI Map mode → right‑click → Delete), otherwise both will move the same thing.</li>
+</ol>
+<p>The button lights should now show your track colours. Live's status bar briefly says "Alias 8 connected".</p>
+<h2>Using it</h2>
+<ul>
+<li><strong>Switch pages</strong> with the encoder as usual (bank 1–5 = page 1–5).</li>
+<li><strong>Return columns from the Alias 8:</strong> on the Perform and Track pages, press the <strong>two rightmost top buttons together</strong> (the second within 0.3 s): the next return-column state, like R in the Scribble Strip (all → ! → off). Their mute/solo doesn't happen. Pressing them one after the other still mutes as usual. <code>RETURNS_CHORD</code> (section 1) can move it to the bottom row (the first button's select is then undone) or turn it off.</li>
+<li><strong>Knob group names in the viewer</strong> follow the rack the knobs show: the script tells an Instrument Rack, a Drum Rack, an Audio Effect Rack on a track, one on a group track (bus), a return's and the Master's rack apart. The four names per kind are in <code>QUADRANT_NAMES</code> (settings.py section 13), and <code>GR_QUADRANT</code> says which group has the compressor (where the gain reduction meter goes). Defaults: Tone / Dynamics / Character / Space (bus: Glue in 5–8), returns Space / Colour / Sidechain / Output, Master Filter / Glue / Drive / Output. The colours stay by position. Racks can also get their own layout by name in <code>RACK_LAYOUTS</code> (section 13): a rack called <strong>Dynamics</strong> has Comp (orange) in 1–4 and 9–12 and Duck (green) in 5–8 and 13–16, the gain reduction meter in group 1, and a green dot in the rack strip. A rack can name its own groups: add an <strong>empty, muted chain</strong> to the rack and name it with the four names between braces, <code>{Filter/Envelope/Source/Modulation}</code>. Those win over <code>QUADRANT_NAMES</code>; an empty slot keeps the usual name (<code>{/Drive//}</code> renames only group 2), and a <code>*</code> after a name puts the gain reduction meter there (<code>{Filter/Comp*/Colour/Space}</code>). Live's status bar warns once if that chain isn't muted or has devices in it (an unmuted empty chain in an Audio Effect Rack passes the dry signal a second time). The same braces at the end of the rack's own name work too, but a chain wins. The rack name above the knobs starts with a small icon for the kind: piano keys (instrument), snare with sticks (drum), FX (effect), merging lines (bus), out-and-back arrow (return), speaker (master), MIDI socket (MIDI effect rack).</li>
+<li><strong>Several racks on a track</strong> (e.g. an instrument rack and an effect rack): the 16 knobs show one rack at a time, the first one to start with. On the Track page, <strong>tap the selected track's bottom button again</strong> for its next rack (round to the first again), right away; quick taps step one rack each. <strong>Rack chords:</strong> top buttons <strong>1 + 2</strong> together = the rack to the left, <strong>2 + 3</strong> = the rack to the right (Track, Returns and Master pages; <code>RACK_CHORD</code> in settings.py). (On a return column it waits 0.35 s, since a double-tap there goes to the Returns page.) In the Scribble Strip, <strong>S</strong> or a click on the rack name does the same (also on the Returns and Master pages); the rack name shows e.g. "Bass FX · 2/2". Racks <strong>inside</strong> a rack count too (<code>NESTED_RACKS</code>, <code>NESTED_RACK_DEPTH</code>): e.g. an Instrument Rack with a "Wavetable" and a "Tone" rack inside, then an effect rack = 4 to switch between, outer before inner, and the viewer shows the path ("Bass Inst › Wavetable · 2/4"). Nested racks with no macro mapped are left out. Racks inside a <strong>Drum Rack's pads</strong> are shown as "Kit › Kick › Kick FX": by default only those in the pad selected in Live's Drum Rack (the list follows within a second when you click another pad); <code>DRUM_PAD_RACKS</code> (section 3) = "selected", "all" or "off". To leave a rack out yourself, start its name with <strong>"-"</strong> (e.g. <code>-Utility Rack</code>, any kind of rack): it isn't shown in the viewer, S / the arrow keys / tap-again skip it, and the knobs and the Perform page never start on it. Racks inside it still count and show as if it weren't there (give them their own "-" to hide them too). <code>RACK_SKIP_PREFIX</code> in section 3. <strong>Detail racks:</strong> racks side by side inside the same rack whose names start with <strong>"+"</strong> (<code>+Bass Tone</code>, <code>+Bass Motion</code>) are shown as <strong>one</strong> rack page called "Detail": each knob comes from the first of them whose macro is mapped and not locked (locked = linked to the outer rack's knob). Put each detail rack's free knobs on different positions and the page holds every detail in its own quadrant. <code>DETAIL_RACK_PREFIX</code> / <code>DETAIL_RACK_NAME</code> in section 3. <strong>Page looks:</strong> the viewer marks Perform, Detail and Dynamics pages with softened or one-colour knob groups, a frame with a tag, and a Perform · Detail · Dynamics strip – each switchable in its settings (Racks); colours in section 13, where <code>QUADRANT_COLOURS</code> also sets the standard group colours. A macro that an outer rack's macro controls is locked in Live: the viewer greys it out, and turning its knob makes the status bar say so. MIDI Effect Racks are in the list too, in their place on the track (<code>SHOW_MIDI_RACKS</code>, section 4), but the knobs still start on the instrument or effect rack; the viewer shows them with a MIDI-socket icon and the "midi" knob group names. The choice is remembered per track while Live runs. Above the knobs the viewer shows (each switchable in its settings, section <strong>Rack</strong>): <strong>the kind of rack in colour</strong> – a word chip (INSTRUMENT, EFFECT, MIDI …) and the rack name's left edge, and (a separate switch) an outline round the knobs (instrument teal, drum red-orange, effect violet, bus grey, return yellow, master white, MIDI pink); <strong>a strip with every rack on the track</strong>, nested ones smaller with ↳, the current one highlighted, click a chip to go there; and <strong>for a rack inside a rack</strong> a dashed frame (two levels: double) with "NESTED IN …". Keys: <strong>→</strong> or <strong>S</strong> = next rack, <strong>←</strong> = previous rack. The Perform page keeps the first rack, but finds <code>*</code> / <code>**</code> macros in any rack on the track. <code>RACK_TAP_TOGGLE</code> (section 3) and a switch in the viewer's settings turn the tap on or off.</li>
+<li><strong>Choose the Perform knobs per rack:</strong> put <code>*</code> in a rack macro's name (e.g. <code>Drive*</code>) and on the Perform page that track's <strong>top knob</strong> controls it instead of macro 1; <code>**</code> (e.g. <code>Shimmer**</code>) = the <strong>second knob</strong> instead of macro 2. Racks without stars use <code>PERFORM_MACROS</code> as before. Works on the <code>!</code> return columns too. Only mapped macros count; the first marked one wins. The viewer and the status bar don't show the stars. <code>PERFORM_STAR_MACROS</code> in section 2.</li>
+<li><strong>Track ↔ Returns:</strong> on the Track page, <strong>double-tap a return column's bottom button</strong> to go to the Returns page with that return. On the Returns page, <strong>press a bottom button in a column without a return</strong> to go to the Track page. <code>TRACK_RETURN_DOUBLE_TAP</code>, <code>EMPTY_RETURN_BUTTON_TO_TRACK</code> in section 2.</li>
+<li><strong>Groups:</strong> a group track's bottom button shows the group's colour, and every 1.5 s it runs quickly through the colours of the tracks inside (a track with the same light colour as the one before it shows dark, so the pulse is always visible). <code>GROUP_PULSE</code>, <code>GROUP_PULSE_GROUP_COLOR</code> (include the group's own colour, or only its tracks'), <code>GROUP_PULSE_REST</code> (0 = the group colour is one normal step), <code>GROUP_PULSE_STEP</code> in section 6.</li>
+<li><strong>Focus groups:</strong> end a group's name with <code>*</code> (e.g. <code>Drums*</code>). Tap its bottom button and every page shows only that group and its tracks: buttons, knobs and faders (the return columns stay). Tap the group's button again (column 1) for all tracks. A folded group is unfolded while in focus and folded again afterwards. On pages with double-tap jump, a double-tap still jumps to the Track page instead (the focus waits that long before it switches). Another <code>*</code> group inside it can be tapped to focus on that one. <code>FOCUS_SUFFIX</code> in section 8.</li>
+<li><strong>Scrolling / tempo:</strong> press the encoder until the display shows <strong>CC</strong>. Turning it moves the track columns through your tracks (the return columns stay where they are); Ableton shows a coloured box around them, and the status bar says e.g. "tracks 7–12 of 20". On page 4 it changes the tempo instead. Press the encoder again to go back to changing pages. In <code>settings.py</code>, <code>ENCODER_MODE = "scroll"</code> or <code>"tempo"</code> makes it always do one of them, and <code>SCROLL_CLICKS = 2</code> makes scrolling slower.</li>
+<li>The lights refresh every couple of seconds, so after switching banks or re‑plugging, the right colours come back by themselves.</li>
+</ul>
+<h2>Changing things</h2>
+<p>All the settings are in <strong><code>Alias8_Live/settings.py</code></strong>: open it in any text editor (TextEdit: Format → Make Plain Text). It starts with a contents list, and every setting has a comment. Change a value, save, and restart Live (or set Control Surface to None and back to Alias8_Live). The other two files are program code; you don't need to open them.</p>
+<table>
+<thead>
+<tr>
+<th>I want to …</th>
+<th>Section in settings.py</th>
+<th>Setting</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reorder the pages, drop one, or repeat one (up to 15 banks, e.g. several Master banks)</td>
+<td>0 Pages</td>
+<td><code>PAGE_ORDER</code> (each page keeps its colour, <code>PAGE_COLORS</code> in section 6; the viewer follows; a repeated page works like the first one). More than 5 banks: run the editor's setup wizard with <strong>All 15 banks</strong></td>
+</tr>
+<tr>
+<td>Colour of an unlit page (<code>OFF</code>) in the Scribble Strip</td>
+<td>6 Lights and colours</td>
+<td><code>UNLIT_VIEWER_COLOR</code> (a colour code like <code>"#4a4f57"</code>; the controller stays unlit)</td>
+</tr>
+<tr>
+<td>Use other <code>!</code> / <code>#</code> marks for returns</td>
+<td>1 Return tracks</td>
+<td><code>COLUMN_PREFIX</code>, <code>SEND_PREFIX</code></td>
+</tr>
+<tr>
+<td>Fewer return columns on page 1 (0 = all tracks)</td>
+<td>1 Return tracks</td>
+<td><code>MAX_RETURN_COLUMNS</code></td>
+</tr>
+<tr>
+<td>Other macros on page 1's track knobs</td>
+<td>2 Page 1</td>
+<td><code>PERFORM_MACROS</code></td>
+</tr>
+<tr>
+<td>Other macros / volume on page 1's return columns</td>
+<td>2 Page 1</td>
+<td><code>RETURN_COLUMN</code></td>
+</tr>
+<tr>
+<td>Turn the send layer off, or change its blink</td>
+<td>2 Page 1</td>
+<td><code>HOLD_RETURN_SENDS</code>, <code>LAYER_BLINK_ON/_OFF</code></td>
+</tr>
+<tr>
+<td>Fewer return columns on page 2</td>
+<td>3 Page 2</td>
+<td><code>MAX_TRACK_PAGE_RETURNS</code></td>
+</tr>
+<tr>
+<td>Another macro than Width (13) on page 5</td>
+<td>4 Page 3 / Page 5</td>
+<td><code>MIX_WIDTH_MACRO</code></td>
+</tr>
+<tr>
+<td>Longer or shorter hold (solo, arm)</td>
+<td>5 Buttons and timing</td>
+<td><code>HOLD_SECONDS</code></td>
+</tr>
+<tr>
+<td>Slower or faster double-tap</td>
+<td>5 Buttons and timing</td>
+<td><code>DOUBLE_TAP_SECONDS</code></td>
+</tr>
+<tr>
+<td>Other page colours</td>
+<td>6 Lights and colours</td>
+<td><code>PAGE_COLORS</code></td>
+</tr>
+<tr>
+<td>Selected-track flash, armed blink</td>
+<td>6 Lights and colours</td>
+<td><code>SELECT_BLINK_ON/_OFF/_COLOR</code>, <code>ARM_BLINK_ON/_OFF</code></td>
+</tr>
+<tr>
+<td>No pickup (values jump)</td>
+<td>7 Knobs, faders, status bar</td>
+<td><code>PICKUP = False</code></td>
+</tr>
+<tr>
+<td>Fewer messages in the status bar</td>
+<td>7 Knobs, faders, status bar</td>
+<td><code>SHOW_VALUES</code>, <code>PICKUP_HINTS</code></td>
+</tr>
+<tr>
+<td>Another mark for skipped tracks</td>
+<td>8 Tracks</td>
+<td><code>TRACK_SKIP_PREFIX</code></td>
+</tr>
+<tr>
+<td>Encoder: always scroll / always tempo</td>
+<td>9 Encoder</td>
+<td><code>ENCODER_MODE</code></td>
+</tr>
+<tr>
+<td>Slower scrolling, other tempo steps</td>
+<td>9 Encoder</td>
+<td><code>SCROLL_CLICKS</code>, <code>TEMPO_STEP</code></td>
+</tr>
+</tbody>
+</table>
+<p>Section 10 (Hardware) must match what the Livid editor wrote to the controller, so only change it together with the editor.</p>
+<h2>Scribble Strip (big-text window)</h2>
+<p>Everything the script writes to Live's status bar, plus the controller state, is sent over UDP to <strong>Scribble Strip</strong>, a big-text window in your browser (separate repo: <code>scribble-strip</code>). Start it with <em>Start Scribble Strip.command</em> and open http://localhost:8643. Settings: section 12 of settings.py (<code>STATUS_MIRROR*</code>, <code>STATUS_CONTROL_PORT</code>).</p>
+<h2>If it doesn't work</h2>
+<ul>
+<li>Live writes errors to its log: <code>~/Library/Preferences/Ableton/Live 12.x.x/Log.txt</code>. Search for <code>Alias8</code>. <code>DEBUG = True</code> in <code>settings.py</code> writes the columns it sees there too.</li>
+<li>Check that the Control Surface row shows <strong>Alias8_Live</strong> with the Alias 8 as both input and output.</li>
+<li>Wrong or no colours, or a page doesn't work: run the wizard's <strong>Ableton script</strong> option again (it sets up banks 1–5) and <strong>save to device</strong>.</li>
+<li>The tempo changes the wrong way: change <code>TEMPO_STEP = 1.0</code> to <code>-1.0</code> in <code>settings.py</code>.</li>
+</ul>
+<p>This script was written and tested against a simulated Live, not a real one. If something misbehaves, the log line plus a short description is enough to fix it.</p></body></html>
