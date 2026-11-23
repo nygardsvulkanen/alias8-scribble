@@ -7,12 +7,13 @@ Owner: Daniel (writes in Swedish; answer in Swedish, keep code/comments/docs in 
 - `Alias8_Live/` – the remote script: `Alias8Live.py` (Live glue, callbacks, state), `logic.py` (pure logic: rack lists, page styles, voice/role matching), `settings.py` (Daniel's settings), `__init__.py`.
 - `Max for Live/` – A8 GR Pre/Post (.amxd + .maxpat; pre.js/post.js are embedded).
 - `README.md` + `Read me (Ableton script).html`, `Docs/CHANGES.md` + `Docs/Changes.html`.
-- `deploy.sh` – copies the script to `~/Music/Ableton/User Library/Remote Scripts/Alias8_Live/` (what Live loads).
+- `check-link.sh` – shows where `~/Music/Ableton/User Library/Remote Scripts/Alias8_Live` points and creates the symlink to `Alias8_Live/` if it's missing (a real folder there is moved to the Desktop as a backup).
 
 ## Working rules
-- **This repo is the source of truth.** Live loads the copy in Remote Scripts; deploy with `./deploy.sh`.
-- Daniel edits `settings.py` himself, often in the Remote Scripts copy. Before changing it, run `./deploy.sh pull-settings` (or diff it) and build on his version. Never overwrite his settings silently.
-- Every change: test, deploy, add a line to `Docs/CHANGES.md`, regenerate `Docs/Changes.html` and `Read me (Ableton script).html` from the markdown (python `markdown`, extensions `tables` + `fenced_code`; keep the existing `<head>`), commit.
+- **Live loads this repo directly.** `Remote Scripts/Alias8_Live` is a symlink to `Alias8_Live/` here (check with `./check-link.sh`). There is one copy: no copying, no deploy step, no md5 comparisons.
+- Daniel edits `settings.py` himself, either via the Live folder or in ~/Developer – it's the same file. Check `git diff` before changing it and build on his version. Never overwrite his settings silently.
+- After a change: reload the script in Live (see below).
+- Every change: test, add a line to `Docs/CHANGES.md`, regenerate `Docs/Changes.html` and `Read me (Ableton script).html` from the markdown (python `markdown`, extensions `tables` + `fenced_code`; keep the existing `<head>`), commit.
 - **Speed:** Live calls the callbacks on every knob step (dozens per second). Nothing heavy per step: no walking racks/devices, no building the full viewer state. State is built in `update_display` (every 0.2 s, 0.1 s when `_state_dirty` is set by `_mirror`). Cache anything that walks devices (`_rack_list` 1 s, `_eq_pick` 1.5 s, macro targets in `_tcache`).
 - Testing outside Live: a mock-Live harness (fake `Live` / `_Framework` modules); get the module via `sys.modules['Alias8_Live.Alias8Live']`, class `.Alias8Live`; clear `s._rl_cache` after changing devices. Unbound methods can be tested with a `SimpleNamespace` self.
 - Scribble Strip testing (in ../scribble-strip): run `scribble_strip.py`, open http://127.0.0.1:8643 (Playwright), call `showState(st)` (cols need `rgb`, `kind`, `selected`, `vol`), then `show(msg)` with `{type:"message", text:"Alias 8: <track> - <macro> <value>", control, target, pickup:false, macro:[n, owner], targets}`. Screenshot at several sizes incl. portrait 1080×1920 (his main view). `node --check` the extracted `<script>`.
@@ -34,5 +35,4 @@ Owner: Daniel (writes in Swedish; answer in Swedish, keep code/comments/docs in 
 - 15-bank layout needs the editor wizard "All 15 banks" + "Save to device" (separate repo: livid-editor).
 
 ## Pending from the rename (2026-11-22)
-- `settings.py` comments still say "status viewer": rename them to "Scribble Strip" after `./deploy.sh pull-settings` (so Daniel's own edits are kept). Setting names (`STATUS_MIRROR*`, `STATUS_CONTROL_PORT`) stay as they are.
 - The A8 GR Post.amxd description still says "status viewer" (the .maxpat is updated); re-save the device from the patch in Max when convenient.

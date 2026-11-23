@@ -236,3 +236,7 @@ Open `index.html` in **Google Chrome** or **Microsoft Edge** and allow MIDI / sy
 
 ## 2026-11-23 – License
 - Added an MIT license (`LICENSE`).
+
+## 2026-11-23 – Live loads the repo
+- `Remote Scripts/Alias8_Live` is now a symlink to this repo's `Alias8_Live/` folder: edit once, reload in Live. `deploy.sh` is replaced by `check-link.sh` (shows the link, creates it if missing).
+- settings.py: the comments say "Scribble Strip" instead of "status viewer" (setting names and values unchanged).
