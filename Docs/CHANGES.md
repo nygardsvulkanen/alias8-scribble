@@ -233,3 +233,6 @@ Open `index.html` in **Google Chrome** or **Microsoft Edge** and allow MIDI / sy
 
 ## 2026-11-22 – Scribble Strip
 - The status viewer is renamed **Scribble Strip** and lives in its own repo (`scribble-strip`): `scribble_strip.py`, `Start Scribble Strip.command`. Ports and settings (`STATUS_MIRROR_PORT`, `STATUS_CONTROL_PORT`) are unchanged.
+
+## 2026-11-23 – License
+- Added an MIT license (`LICENSE`).

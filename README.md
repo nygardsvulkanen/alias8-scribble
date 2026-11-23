@@ -171,3 +171,7 @@ Everything the script writes to Live's status bar, plus the controller state, is
 - The tempo changes the wrong way: change `TEMPO_STEP = 1.0` to `-1.0` in `settings.py`.
 
 This script was written and tested against a simulated Live, not a real one. If something misbehaves, the log line plus a short description is enough to fix it.
+
+## License
+
+MIT – see `LICENSE`.
