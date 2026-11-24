@@ -1,4 +1,6 @@
-# Alias8_Live – Ableton Live 12 script for the Livid Alias 8
+# Alias8 Scribble – Ableton Live 12 script for the Livid Alias 8
+
+The full setup: five pages, rack macro conventions, naming marks, and the big-text display [Scribble Strip](https://github.com/nygardsvulkanen/scribble-strip). The script folder is still called `Alias8_Live` – that's the name you pick in Live. (This repo was called alias8-live until 2026-11-24; that name now belongs to a new, simpler plug-and-play script.)
 
 Five pages, one job each. Turn the encoder to change page (bank 1–5); the top button row shows the page colour. The order below is the default: `PAGE_ORDER` in `settings.py` (section 0) puts them on other banks, and can repeat a page on up to 15 banks.
 
@@ -100,7 +102,7 @@ Ableton has about 70 track colours, but the Alias 8 only has 7, so each track ge
 ## 1. Prepare the controller (once)
 
 1. Open the Livid editor and connect the Alias 8.
-2. Click **setup wizard** → choose **Ableton script (Alias8_Live)** → **Next** → **Apply**. This writes the layout to **banks 1–5** (each bank of the Alias 8 has its own mapping, and the script uses five pages).
+2. Click **setup wizard** → choose **For the Alias8_Live script** → **Next** → **Apply**. This writes the layout to **banks 1–5** (each bank of the Alias 8 has its own mapping, and the script uses five pages).
 3. Press **save to device**.
 
 This sets knobs to CC 1–16, faders to CC 17–24, the master fader to CC 25, buttons to notes 0–15 (momentary), bank 1–15 to channels 1–15, the colour map the script uses, button lights controlled by Ableton, and the encoder's CC mode to CC 42, relative.

@@ -240,3 +240,6 @@ Open `index.html` in **Google Chrome** or **Microsoft Edge** and allow MIDI / sy
 ## 2026-11-23 – Live loads the repo
 - `Remote Scripts/Alias8_Live` is now a symlink to this repo's `Alias8_Live/` folder: edit once, reload in Live. `deploy.sh` is replaced by `check-link.sh` (shows the link, creates it if missing).
 - settings.py: the comments say "Scribble Strip" instead of "status viewer" (setting names and values unchanged).
+
+## 2026-11-24 – Renamed to Alias8 Scribble
+- The repo is now `alias8-scribble` (was alias8-live). The script folder is still `Alias8_Live`, so nothing changes in Live. `alias8-live` is now a separate, simpler script.

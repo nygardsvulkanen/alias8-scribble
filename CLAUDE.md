@@ -1,4 +1,6 @@
-# Alias8_Live – notes for Claude
+# Alias8 Scribble – notes for Claude
+
+Repo `alias8-scribble` (renamed from alias8-live on 2026-11-24). The script folder stays `Alias8_Live` (what Live shows and Daniel has selected). `alias8-live` is now a separate, simpler plug-and-play script – don't mix the two.
 
 Ableton Live 12 remote script for the Livid Alias 8 and two Max for Live devices. Its big-text display, **Scribble Strip**, is a separate repo (`scribble-strip`, normally cloned next to this one).
 Owner: Daniel (writes in Swedish; answer in Swedish, keep code/comments/docs in English).
