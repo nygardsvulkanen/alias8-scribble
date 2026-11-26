@@ -246,3 +246,4 @@ Open `index.html` in **Google Chrome** or **Microsoft Edge** and allow MIDI / sy
 
 ## 2026-11-26 – EQ curve only when an EQ moves
 - Each knob step now tells the Scribble Strip whether the macro moved a parameter on an EQ device (`targets_eq`: EQ Eight, EQ Three, Channel EQ; class names in `EQ_DEVICE_CLASSES`). The viewer shows its Colour EQ curve only then. Needs `SHOW_MACRO_TARGETS = True`.
+- Macro targets are compared again ~0.1 s after the step (in `update_display`): Live moves the mapped parameters a moment after the macro, so the check right after the step saw nothing. When the answer is new, the last knob message is sent again with `targets` and `targets_eq`. While waiting for pickup the remembered answer is sent (`targets_eq: null` = not known yet). With `DEBUG = True`, Log.txt shows what each macro moved ("Alias8: targets …").

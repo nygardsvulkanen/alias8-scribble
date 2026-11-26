@@ -261,4 +261,5 @@ th{background:#1a1f28;color:#fff}tr:nth-child(even) td{background:#12151b}strong
 <h2>2026-11-26 – EQ curve only when an EQ moves</h2>
 <ul>
 <li>Each knob step now tells the Scribble Strip whether the macro moved a parameter on an EQ device (<code>targets_eq</code>: EQ Eight, EQ Three, Channel EQ; class names in <code>EQ_DEVICE_CLASSES</code>). The viewer shows its Colour EQ curve only then. Needs <code>SHOW_MACRO_TARGETS = True</code>.</li>
+<li>Macro targets are compared again ~0.1 s after the step (in <code>update_display</code>): Live moves the mapped parameters a moment after the macro, so the check right after the step saw nothing. When the answer is new, the last knob message is sent again with <code>targets</code> and <code>targets_eq</code>. While waiting for pickup the remembered answer is sent (<code>targets_eq: null</code> = not known yet). With <code>DEBUG = True</code>, Log.txt shows what each macro moved ("Alias8: targets …").</li>
 </ul></body></html>

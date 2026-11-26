@@ -161,6 +161,8 @@ class Alias8Live(ControlSurface):
             packet = {"type": "message", "text": message, "page": (page + 1) if page is not None else None, "t": round(time.time(), 3)}
             packet.update(getattr(self, "_mirror_extra", None) or {})   # knob/fader position, pickup state
             self._mirror_extra = None
+            if packet.get("macro"):
+                self._last_knob_packet = packet        # sent again with the targets once they're known (_targets_later)
             self._udp(json.dumps(packet))
         except Exception:
             pass
@@ -525,6 +527,14 @@ class Alias8Live(ControlSurface):
                     self._mirror_extra = {"pickup": True, "control": round(value / 127.0, 3),
                                           "target": self._norm(param), "macro": self._macro_index(page, row, i),
                                           "cell": [i, row]}   # for the Scribble Strip's meter
+                    if SHOW_MACRO_TARGETS:                     # nothing moves yet: what this macro moved last time
+                        known = self._targets_known(param)
+                        if known is not None:
+                            if known[0]:
+                                self._mirror_extra["targets"] = known[0]
+                            self._mirror_extra["targets_eq"] = known[1]
+                        else:
+                            self._mirror_extra["targets_eq"] = None
                     self.show_message("Alias 8: %s - turn %s to %s" % (self._label(owner, param), way, self._value_text(param)))
                 return
             snap = self._target_snapshot(param) if SHOW_MACRO_TARGETS else None
@@ -541,10 +551,16 @@ class Alias8Live(ControlSurface):
                                       "target": self._norm(param), "caught": not was_caught,
                                       "macro": self._macro_index(page, row, i), "cell": [i, row]}
                 if snap is not None:
+                    if snap[1] is not None:                # Live moves the mapped parameters a moment later:
+                        pend = getattr(self, "_tpending", None)   # compare again in update_display (keep the first snapshot)
+                        if pend is None or pend[0][0] != snap[0]:
+                            self._tpending = (snap, time.time())
+                    known = snap[0] in (getattr(self, "_tcache", None) or {})
                     tg, tg_eq = self._macro_targets(snap)
                     if tg:
                         self._mirror_extra["targets"] = tg   # the viewer's line under the value
-                    self._mirror_extra["targets_eq"] = tg_eq   # the viewer shows its EQ curve only when an EQ moved
+                    # the viewer shows its EQ curve only when an EQ moved; None = not known yet
+                    self._mirror_extra["targets_eq"] = tg_eq if (known or tg) else None
                 self.show_message("Alias 8: %s %s" % (self._label(owner, param), self._value_text(param)))
         return cb
 
@@ -584,6 +600,37 @@ class Alias8Live(ControlSurface):
                         pass
         walk(rack, 0)
         return key, found
+
+    def _targets_known(self, param):
+        """What this rack parameter was seen moving before, (text, moved_an_eq), or None. No walking: a cache look-up."""
+        try:
+            rack = param.canonical_parent
+            key = (getattr(rack, "name", ""), getattr(param, "name", ""))
+        except Exception:
+            return None
+        return (getattr(self, "_tcache", None) or {}).get(key)
+
+    def _targets_later(self):
+        """From update_display, ~0.1 s after a macro step: Live has moved the mapped parameters by now, so compare with
+        the snapshot taken before the step, and send the last knob message again if the answer is new."""
+        pend = getattr(self, "_tpending", None)
+        if pend is None or time.time() - pend[1] < 0.08:
+            return
+        self._tpending = None
+        snap = pend[0]
+        before = (getattr(self, "_tcache", None) or {}).get(snap[0])
+        now = self._macro_targets(snap)
+        self._debug("targets %s/%s: %d locked parameters, moved: %r" % (snap[0][0], snap[0][1], len(snap[1]), now))
+        pk = getattr(self, "_last_knob_packet", None)
+        if now == before or not pk or pk.get("pickup"):
+            return
+        pk = dict(pk)
+        if now[0]:
+            pk["targets"] = now[0]
+        pk["targets_eq"] = now[1]
+        pk["t"] = round(time.time(), 3)
+        self._last_knob_packet = pk
+        self._udp(json.dumps(pk))
 
     def _macro_targets(self, snap):
         """After the macro moved: ("Device: param, param · Device: param", moved_an_eq) for the parameters that
@@ -1482,6 +1529,8 @@ class Alias8Live(ControlSurface):
             self._send_meters()
         if STATUS_MIRROR:
             self._poll_control()
+            if SHOW_MACRO_TARGETS:
+                self._targets_later()
         if self._held or self._held_bottom:
             self._check_holds()
         for key in list(self._catch.keys()):
