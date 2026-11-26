@@ -256,7 +256,8 @@ REFRESH_TICKS = 20              # re-send all lights every ~2 s, so they come ba
 PICKUP = True                   # False = values jump straight to the control's position
 PICKUP_HINTS = True             # while waiting for pickup, Live's status bar says which way to turn
 SHOW_VALUES = True              # Live's status bar shows what you're turning and its value
-SHOW_MACRO_TARGETS = True       # the Scribble Strip shows, under a macro's value, which device parameters it moves
+SHOW_MACRO_TARGETS = False      # the Scribble Strip shows, under a macro's value, which device parameters it moves
+                                # (off: Live doesn't report the values of macro-mapped parameters, so it never finds any)
 # Auto-off: a device inside a rack whose Dry/Wet is on a macro switches off when the macro turns it fully dry,
 # and back on when you turn it up again (saves CPU; works from the Alias 8, the mouse and automation).
 AUTO_OFF = True                 # False = never switch devices on or off
