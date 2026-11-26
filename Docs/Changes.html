@@ -257,4 +257,8 @@ th{background:#1a1f28;color:#fff}tr:nth-child(even) td{background:#12151b}strong
 <h2>2026-11-24 – Renamed to Alias8 Scribble</h2>
 <ul>
 <li>The repo is now <code>alias8-scribble</code> (was alias8-live). The script folder is still <code>Alias8_Live</code>, so nothing changes in Live. <code>alias8-live</code> is now a separate, simpler script.</li>
+</ul>
+<h2>2026-11-26 – EQ curve only when an EQ moves</h2>
+<ul>
+<li>Each knob step now tells the Scribble Strip whether the macro moved a parameter on an EQ device (<code>targets_eq</code>: EQ Eight, EQ Three, Channel EQ; class names in <code>EQ_DEVICE_CLASSES</code>). The viewer shows its Colour EQ curve only then. Needs <code>SHOW_MACRO_TARGETS = True</code>.</li>
 </ul></body></html>

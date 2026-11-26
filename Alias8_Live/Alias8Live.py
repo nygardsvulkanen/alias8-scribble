@@ -66,6 +66,8 @@ AUTO_OFF_BELOW = getattr(_logic, "AUTO_OFF_BELOW", 1)
 AUTO_OFF_NAMES = tuple("".join(ch for ch in n.lower() if ch.isalpha())
                        for n in getattr(_logic, "AUTO_OFF_NAMES", ("Dry/Wet", "Mix", "Wet")))
 COLOUR_EQ_DEVICES_ON = getattr(_logic, "COLOUR_EQ_FROM_DEVICE", True)
+# Live's class names of EQ devices: EQ Eight, EQ Three, Channel EQ. A macro that moves one of these shows the EQ curve.
+EQ_DEVICE_CLASSES = tuple(getattr(_logic, "EQ_DEVICE_CLASSES", ("Eq8", "FilterEQ3", "ChannelEq")))
 RACK_CHORD = getattr(_logic, "RACK_CHORD", "top")                  # "top", "bottom" or None
 RACK_CHORD_PREV = tuple(c - 1 for c in (getattr(_logic, "RACK_CHORD_PREV", (1, 2)) or ()))
 RACK_CHORD_NEXT = tuple(c - 1 for c in (getattr(_logic, "RACK_CHORD_NEXT", (2, 3)) or ()))
@@ -539,9 +541,10 @@ class Alias8Live(ControlSurface):
                                       "target": self._norm(param), "caught": not was_caught,
                                       "macro": self._macro_index(page, row, i), "cell": [i, row]}
                 if snap is not None:
-                    tg = self._macro_targets(snap)
+                    tg, tg_eq = self._macro_targets(snap)
                     if tg:
                         self._mirror_extra["targets"] = tg   # the viewer's line under the value
+                    self._mirror_extra["targets_eq"] = tg_eq   # the viewer shows its EQ curve only when an EQ moved
                 self.show_message("Alias 8: %s %s" % (self._label(owner, param), self._value_text(param)))
         return cb
 
@@ -583,20 +586,24 @@ class Alias8Live(ControlSurface):
         return key, found
 
     def _macro_targets(self, snap):
-        """After the macro moved: "Device: param, param · Device: param" for the parameters that changed.
+        """After the macro moved: ("Device: param, param · Device: param", moved_an_eq) for the parameters that
+        changed; moved_an_eq is True if one of them is on an EQ device (EQ_DEVICE_CLASSES).
         Remembered per rack and macro, for turns where nothing visibly moved (e.g. at the end of a range)."""
         key, found = snap
         cache = getattr(self, "_tcache", None)
         if cache is None:
             cache = self._tcache = {}
         if found is None:                              # (remembered, see _target_snapshot)
-            return cache.get(key, "")
+            return cache.get(key, ("", False))
         groups = []
+        eq = False
         for d, p, v0 in found:
             try:
                 if p.value == v0:
                     continue
                 dn = getattr(d, "name", "") or "?"
+                if getattr(d, "class_name", "") in EQ_DEVICE_CLASSES:
+                    eq = True
             except Exception:
                 continue
             for g in groups:
@@ -606,10 +613,10 @@ class Alias8Live(ControlSurface):
             else:
                 groups.append((dn, [p.name]))
         if groups:
-            cache[key] = " \u00b7 ".join("%s: %s" % (dn, ", ".join(ps)) for dn, ps in groups)
+            cache[key] = (" \u00b7 ".join("%s: %s" % (dn, ", ".join(ps)) for dn, ps in groups), eq)
             if len(cache) > 200:
                 cache.clear()
-        return cache.get(key, "")
+        return cache.get(key, ("", False))
 
     def _macro_index(self, page, row, i):
         """For the viewer's knob highlight: [macro number, owner name] if this control turns a rack macro."""
@@ -1723,7 +1730,7 @@ class Alias8Live(ControlSurface):
             for n in range(gi * 4 + 1, gi * 4 + 5):
                 p = self._macro(owner, n, rack)
                 if p is not None:
-                    seen.append(cache.get((getattr(rack, "name", ""), getattr(p, "name", "")), ""))
+                    seen.append(cache.get((getattr(rack, "name", ""), getattr(p, "name", "")), ("", False))[0])
             text = " \u00b7 ".join(seen)
             pick = next((d for d in eqs if getattr(d, "name", "") and (getattr(d, "name", "") + ":") in text), None)
         if pick is None:

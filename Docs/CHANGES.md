@@ -243,3 +243,6 @@ Open `index.html` in **Google Chrome** or **Microsoft Edge** and allow MIDI / sy
 
 ## 2026-11-24 – Renamed to Alias8 Scribble
 - The repo is now `alias8-scribble` (was alias8-live). The script folder is still `Alias8_Live`, so nothing changes in Live. `alias8-live` is now a separate, simpler script.
+
+## 2026-11-26 – EQ curve only when an EQ moves
+- Each knob step now tells the Scribble Strip whether the macro moved a parameter on an EQ device (`targets_eq`: EQ Eight, EQ Three, Channel EQ; class names in `EQ_DEVICE_CLASSES`). The viewer shows its Colour EQ curve only then. Needs `SHOW_MACRO_TARGETS = True`.
