@@ -136,7 +136,7 @@ The button lights should now show your track colours. Live's status bar briefly 
 
 ## Changing things
 
-All the settings are in **`Alias8_Live/settings.py`**: open it in any text editor (TextEdit: Format → Make Plain Text). It starts with a contents list, and every setting has a comment. Change a value, save, and restart Live (or set Control Surface to None and back to Alias8_Live). The other two files are program code; you don't need to open them.
+All the settings are in **`Alias8_Live/settings.py`**: open it in any text editor (TextEdit: Format → Make Plain Text). It starts with a contents list, and every setting has a comment. Change a value, save, and restart Live (setting Control Surface to None and back doesn't always load the change). The other two files are program code; you don't need to open them.
 
 | I want to … | Section in settings.py | Setting |
 |---|---|---|
