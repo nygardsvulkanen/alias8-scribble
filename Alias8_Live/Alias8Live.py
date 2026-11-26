@@ -1858,41 +1858,118 @@ class Alias8Live(ControlSurface):
                 self._ctl_failed = True                  # port taken: no commands, everything else works
                 self._debug("can't listen for viewer commands: %r" % (e,))
                 return
-        for _ in range(8):
-            try:
-                data, _addr = sock.recvfrom(2048)
-            except Exception:
-                return                                   # nothing (more) waiting
-            try:
-                msg = json.loads(data.decode("utf-8"))
-            except Exception:
-                continue
-            if isinstance(msg, dict) and msg.get("cmd") == "nextrack":     # S / click on the rack name in the viewer
-                page = self._last_page if self._last_page is not None else START_PAGE_INDEX
-                self._next_rack(self._knob_owner(page))
-                continue
-            if isinstance(msg, dict) and msg.get("cmd") == "setrack":      # a chip in the viewer's rack strip
-                page = self._last_page if self._last_page is not None else START_PAGE_INDEX
+        knobs = {}                                       # mouse drags: only the latest value per macro counts
+        try:
+            for _ in range(48):
                 try:
-                    self._next_rack(self._knob_owner(page), int(msg.get("i", 0)))
-                except (TypeError, ValueError):
-                    pass
-                continue
-            if isinstance(msg, dict) and msg.get("cmd") == "racktap":      # the viewer's settings switch
-                self._rack_tap = bool(msg.get("on"))
-                self.show_message("Alias 8: tap the selected track again = next rack: %s" % ("on" if self._rack_tap else "off"))
-                self._send_state()
-                continue
-            if isinstance(msg, dict) and msg.get("cmd") == "returns" and msg.get("page") in self._ret_mode:
-                # {"cycle": true} = the next state (R / the RET button), {"mode": ...}, or the old {"hide": true/false}
-                which = msg["page"]
-                if msg.get("cycle"):
-                    self._cycle_returns(which)
-                else:
-                    new = msg["mode"] if msg.get("mode") in RET_MODES else \
-                        ("none" if msg.get("hide") else start_ret_modes(hide=())[which])
-                    if new != self._ret_mode[which]:
-                        self._cycle_returns(which, new)
+                    data, _addr = sock.recvfrom(2048)
+                except Exception:
+                    break                                # nothing (more) waiting
+                try:
+                    msg = json.loads(data.decode("utf-8"))
+                except Exception:
+                    continue
+                if isinstance(msg, dict) and msg.get("cmd") == "knob":
+                    try:
+                        knobs[int(msg.get("n"))] = (float(msg.get("v")), bool(msg.get("end")))
+                    except (TypeError, ValueError):
+                        pass
+                    continue
+                self._viewer_command(msg)
+        finally:
+            for n, (v, end) in knobs.items():
+                self._viewer_knob(n, v, end)
+
+    def _viewer_knob(self, n, v, end=False):
+        """{"cmd": "knob", "n": 1-16, "v": 0.0-1.0}: the viewer's mouse drag on one of the 16 macro knobs.
+        The hardware knob picks up again by itself (Pickup lets go when the value changes elsewhere)."""
+        if not (1 <= n <= 16):
+            return
+        page = self._last_page if self._last_page is not None else START_PAGE_INDEX
+        owner = self._knob_owner(page)
+        param = self._kmacro(owner, n)
+        if param is None:
+            return
+        if not getattr(param, "is_enabled", True):
+            self.show_message("Alias 8: %s is locked - another macro controls it" % self._label(owner.name, param))
+            return
+        v = max(0.0, min(1.0, v))
+        new = param.min + (param.max - param.min) * v
+        if getattr(param, "is_quantized", False):
+            new = round(new)
+        if new != param.value:
+            try:
+                param.value = new
+            except Exception as e:
+                self._debug("viewer knob: can't set %s: %r" % (getattr(param, "name", "?"), e))
+                return
+        self._mirror_extra = {"pickup": False, "control": round(v, 3), "target": self._norm(param),
+                              "macro": [n, owner.name], "mouse": True}
+        self.show_message("Alias 8: %s %s" % (self._label(owner.name, param), self._value_text(param)))
+
+    def _viewer_select(self, msg):
+        """{"cmd": "selecttrack", "col": 0-7} (a column of the 8-track strip) or {"track": n} (n-th track of the
+        set, the overview) or {"ret": n} (n-th return): select that track in Live."""
+        song = self.song()
+        page = self._last_page if self._last_page is not None else START_PAGE_INDEX
+        t = None
+        try:
+            if msg.get("col") is not None:
+                t = self._col(page, int(msg["col"]))
+            elif msg.get("track") is not None:
+                lst = list(song.tracks)
+                k = int(msg["track"])
+                t = lst[k] if 0 <= k < len(lst) else None
+            elif msg.get("ret") is not None:
+                lst = list(song.return_tracks)
+                k = int(msg["ret"])
+                t = lst[k] if 0 <= k < len(lst) else None
+        except (TypeError, ValueError):
+            return
+        if t is None:
+            return
+        try:
+            song.view.selected_track = t
+        except Exception as e:                           # e.g. folded away inside a closed group
+            self._debug("viewer select: %r" % (e,))
+            return
+        if self._is_return_track(t) and canon(page) == RETURN_PAGE:
+            self._select_return(t)
+        self._state_dirty = True
+
+    def _viewer_command(self, msg):
+        """One command from the Scribble Strip (not "knob": _poll_control gathers those)."""
+        if not isinstance(msg, dict):
+            return
+        if msg.get("cmd") == "selecttrack":                             # a click on a column / track in the viewer
+            self._viewer_select(msg)
+            return
+        if isinstance(msg, dict) and msg.get("cmd") == "nextrack":     # S / click on the rack name in the viewer
+            page = self._last_page if self._last_page is not None else START_PAGE_INDEX
+            self._next_rack(self._knob_owner(page))
+            return
+        if isinstance(msg, dict) and msg.get("cmd") == "setrack":      # a chip in the viewer's rack strip
+            page = self._last_page if self._last_page is not None else START_PAGE_INDEX
+            try:
+                self._next_rack(self._knob_owner(page), int(msg.get("i", 0)))
+            except (TypeError, ValueError):
+                pass
+            return
+        if isinstance(msg, dict) and msg.get("cmd") == "racktap":      # the viewer's settings switch
+            self._rack_tap = bool(msg.get("on"))
+            self.show_message("Alias 8: tap the selected track again = next rack: %s" % ("on" if self._rack_tap else "off"))
+            self._send_state()
+            return
+        if isinstance(msg, dict) and msg.get("cmd") == "returns" and msg.get("page") in self._ret_mode:
+            # {"cycle": true} = the next state (R / the RET button), {"mode": ...}, or the old {"hide": true/false}
+            which = msg["page"]
+            if msg.get("cycle"):
+                self._cycle_returns(which)
+            else:
+                new = msg["mode"] if msg.get("mode") in RET_MODES else \
+                    ("none" if msg.get("hide") else start_ret_modes(hide=())[which])
+                if new != self._ret_mode[which]:
+                    self._cycle_returns(which, new)
 
     def _send_meters(self):
         """The output level of the 8 columns' tracks (what Live's mixer meters show) for the viewer.

@@ -28,7 +28,7 @@ Owner: Daniel (writes in Swedish; answer in Swedish, keep code/comments/docs in 
 - Naming marks: track "-" hidden, "…*" focus group; rack "-" hidden, "+" detail rack, "Mix" width rack; macro "*"/"**" Perform knobs; "bus" in a name = bus picture; External Instrument renamed to the synth = synth picture.
 - Colour EQ curve in Scribble Strip's viewer.html (`#eqviz`): EQ Eight mode via `_eq_state`/`_eq_read` (macros "eq"), else name-guess mode (`eqTypeOf`, `EQ_TYPES`).
 - Synth pictures: `voice_state(track)` → macros "voice" {synth, image, role, accent, rgb, ch}.
-- Scribble Strip commands: POST /control → UDP 9878: `returns`, `nextrack`, `setrack`, `racktap`.
+- Scribble Strip commands: POST /control → UDP 9878: `returns`, `nextrack`, `setrack`, `racktap`, `knob` (mouse drag, merged per tick in `_poll_control` → `_viewer_knob`), `selecttrack` (`_viewer_select`). Dispatch: `_viewer_command`.
 
 ## Open (as of 2026-11-13)
 - Speed fix not yet confirmed in Live (suspects if still slow: `SHOW_MACRO_TARGETS`, `COLOUR_EQ_FROM_DEVICE`, `_overview`/`_col_state`).

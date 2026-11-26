@@ -334,7 +334,7 @@ th{background:#1a1f28;color:#fff}tr:nth-child(even) td{background:#12151b}strong
 </table>
 <p>Section 10 (Hardware) must match what the Livid editor wrote to the controller, so only change it together with the editor.</p>
 <h2>Scribble Strip (big-text window)</h2>
-<p>Everything the script writes to Live's status bar, plus the controller state, is sent over UDP to <strong>Scribble Strip</strong>, a big-text window in your browser (separate repo: <code>scribble-strip</code>). Start it with <em>Start Scribble Strip.command</em> and open http://localhost:8643. Settings: section 12 of settings.py (<code>STATUS_MIRROR*</code>, <code>STATUS_CONTROL_PORT</code>).</p>
+<p>Everything the script writes to Live's status bar, plus the controller state, is sent over UDP to <strong>Scribble Strip</strong>, a big-text window in your browser (separate repo: <code>scribble-strip</code>). Start it with <em>Start Scribble Strip.command</em> and open http://localhost:8643. Settings: section 12 of settings.py (<code>STATUS_MIRROR*</code>, <code>STATUS_CONTROL_PORT</code>). With the mouse you can turn the 16 macro knobs there (drag up/down, Shift = fine, or the scroll wheel) and click a track to select it; the Alias 8's knobs pick up again afterwards.</p>
 <h2>If it doesn't work</h2>
 <ul>
 <li>Live writes errors to its log: <code>~/Library/Preferences/Ableton/Live 12.x.x/Log.txt</code>. Search for <code>Alias8</code>. <code>DEBUG = True</code> in <code>settings.py</code> writes the columns it sees there too.</li>

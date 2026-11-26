@@ -163,7 +163,7 @@ Section 10 (Hardware) must match what the Livid editor wrote to the controller, 
 
 ## Scribble Strip (big-text window)
 
-Everything the script writes to Live's status bar, plus the controller state, is sent over UDP to **Scribble Strip**, a big-text window in your browser (separate repo: `scribble-strip`). Start it with *Start Scribble Strip.command* and open http://localhost:8643. Settings: section 12 of settings.py (`STATUS_MIRROR*`, `STATUS_CONTROL_PORT`).
+Everything the script writes to Live's status bar, plus the controller state, is sent over UDP to **Scribble Strip**, a big-text window in your browser (separate repo: `scribble-strip`). Start it with *Start Scribble Strip.command* and open http://localhost:8643. Settings: section 12 of settings.py (`STATUS_MIRROR*`, `STATUS_CONTROL_PORT`). With the mouse you can turn the 16 macro knobs there (drag up/down, Shift = fine, or the scroll wheel) and click a track to select it; the Alias 8's knobs pick up again afterwards.
 
 ## If it doesn't work
 
