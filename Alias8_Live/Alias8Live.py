@@ -66,8 +66,6 @@ AUTO_OFF_BELOW = getattr(_logic, "AUTO_OFF_BELOW", 1)
 AUTO_OFF_NAMES = tuple("".join(ch for ch in n.lower() if ch.isalpha())
                        for n in getattr(_logic, "AUTO_OFF_NAMES", ("Dry/Wet", "Mix", "Wet")))
 COLOUR_EQ_DEVICES_ON = getattr(_logic, "COLOUR_EQ_FROM_DEVICE", True)
-# Live's class names of EQ devices: EQ Eight, EQ Three, Channel EQ. A macro that moves one of these shows the EQ curve.
-EQ_DEVICE_CLASSES = tuple(getattr(_logic, "EQ_DEVICE_CLASSES", ("Eq8", "FilterEQ3", "ChannelEq")))
 RACK_CHORD = getattr(_logic, "RACK_CHORD", "top")                  # "top", "bottom" or None
 RACK_CHORD_PREV = tuple(c - 1 for c in (getattr(_logic, "RACK_CHORD_PREV", (1, 2)) or ()))
 RACK_CHORD_NEXT = tuple(c - 1 for c in (getattr(_logic, "RACK_CHORD_NEXT", (2, 3)) or ()))
@@ -161,8 +159,6 @@ class Alias8Live(ControlSurface):
             packet = {"type": "message", "text": message, "page": (page + 1) if page is not None else None, "t": round(time.time(), 3)}
             packet.update(getattr(self, "_mirror_extra", None) or {})   # knob/fader position, pickup state
             self._mirror_extra = None
-            if packet.get("macro"):
-                self._last_knob_packet = packet        # sent again with the targets once they're known (_targets_later)
             self._udp(json.dumps(packet))
         except Exception:
             pass
@@ -527,14 +523,6 @@ class Alias8Live(ControlSurface):
                     self._mirror_extra = {"pickup": True, "control": round(value / 127.0, 3),
                                           "target": self._norm(param), "macro": self._macro_index(page, row, i),
                                           "cell": [i, row]}   # for the Scribble Strip's meter
-                    if SHOW_MACRO_TARGETS:                     # nothing moves yet: what this macro moved last time
-                        known = self._targets_known(param)
-                        if known is not None:
-                            if known[0]:
-                                self._mirror_extra["targets"] = known[0]
-                            self._mirror_extra["targets_eq"] = known[1]
-                        else:
-                            self._mirror_extra["targets_eq"] = None
                     self.show_message("Alias 8: %s - turn %s to %s" % (self._label(owner, param), way, self._value_text(param)))
                 return
             snap = self._target_snapshot(param) if SHOW_MACRO_TARGETS else None
@@ -551,16 +539,9 @@ class Alias8Live(ControlSurface):
                                       "target": self._norm(param), "caught": not was_caught,
                                       "macro": self._macro_index(page, row, i), "cell": [i, row]}
                 if snap is not None:
-                    if snap[1] is not None:                # Live moves the mapped parameters a moment later:
-                        pend = getattr(self, "_tpending", None)   # compare again in update_display (keep the first snapshot)
-                        if pend is None or pend[0][0] != snap[0]:
-                            self._tpending = (snap, time.time())
-                    known = snap[0] in (getattr(self, "_tcache", None) or {})
-                    tg, tg_eq = self._macro_targets(snap)
+                    tg = self._macro_targets(snap)
                     if tg:
                         self._mirror_extra["targets"] = tg   # the viewer's line under the value
-                    # the viewer shows its EQ curve only when an EQ moved; None = not known yet
-                    self._mirror_extra["targets_eq"] = tg_eq if (known or tg) else None
                 self.show_message("Alias 8: %s %s" % (self._label(owner, param), self._value_text(param)))
         return cb
 
@@ -601,56 +582,21 @@ class Alias8Live(ControlSurface):
         walk(rack, 0)
         return key, found
 
-    def _targets_known(self, param):
-        """What this rack parameter was seen moving before, (text, moved_an_eq), or None. No walking: a cache look-up."""
-        try:
-            rack = param.canonical_parent
-            key = (getattr(rack, "name", ""), getattr(param, "name", ""))
-        except Exception:
-            return None
-        return (getattr(self, "_tcache", None) or {}).get(key)
-
-    def _targets_later(self):
-        """From update_display, ~0.1 s after a macro step: Live has moved the mapped parameters by now, so compare with
-        the snapshot taken before the step, and send the last knob message again if the answer is new."""
-        pend = getattr(self, "_tpending", None)
-        if pend is None or time.time() - pend[1] < 0.08:
-            return
-        self._tpending = None
-        snap = pend[0]
-        before = (getattr(self, "_tcache", None) or {}).get(snap[0])
-        now = self._macro_targets(snap)
-        self._debug("targets %s/%s: %d locked parameters, moved: %r" % (snap[0][0], snap[0][1], len(snap[1]), now))
-        pk = getattr(self, "_last_knob_packet", None)
-        if now == before or not pk or pk.get("pickup"):
-            return
-        pk = dict(pk)
-        if now[0]:
-            pk["targets"] = now[0]
-        pk["targets_eq"] = now[1]
-        pk["t"] = round(time.time(), 3)
-        self._last_knob_packet = pk
-        self._udp(json.dumps(pk))
-
     def _macro_targets(self, snap):
-        """After the macro moved: ("Device: param, param · Device: param", moved_an_eq) for the parameters that
-        changed; moved_an_eq is True if one of them is on an EQ device (EQ_DEVICE_CLASSES).
+        """After the macro moved: "Device: param, param · Device: param" for the parameters that changed.
         Remembered per rack and macro, for turns where nothing visibly moved (e.g. at the end of a range)."""
         key, found = snap
         cache = getattr(self, "_tcache", None)
         if cache is None:
             cache = self._tcache = {}
         if found is None:                              # (remembered, see _target_snapshot)
-            return cache.get(key, ("", False))
+            return cache.get(key, "")
         groups = []
-        eq = False
         for d, p, v0 in found:
             try:
                 if p.value == v0:
                     continue
                 dn = getattr(d, "name", "") or "?"
-                if getattr(d, "class_name", "") in EQ_DEVICE_CLASSES:
-                    eq = True
             except Exception:
                 continue
             for g in groups:
@@ -660,10 +606,10 @@ class Alias8Live(ControlSurface):
             else:
                 groups.append((dn, [p.name]))
         if groups:
-            cache[key] = (" \u00b7 ".join("%s: %s" % (dn, ", ".join(ps)) for dn, ps in groups), eq)
+            cache[key] = " \u00b7 ".join("%s: %s" % (dn, ", ".join(ps)) for dn, ps in groups)
             if len(cache) > 200:
                 cache.clear()
-        return cache.get(key, ("", False))
+        return cache.get(key, "")
 
     def _macro_index(self, page, row, i):
         """For the viewer's knob highlight: [macro number, owner name] if this control turns a rack macro."""
@@ -1529,8 +1475,6 @@ class Alias8Live(ControlSurface):
             self._send_meters()
         if STATUS_MIRROR:
             self._poll_control()
-            if SHOW_MACRO_TARGETS:
-                self._targets_later()
         if self._held or self._held_bottom:
             self._check_holds()
         for key in list(self._catch.keys()):
@@ -1779,7 +1723,7 @@ class Alias8Live(ControlSurface):
             for n in range(gi * 4 + 1, gi * 4 + 5):
                 p = self._macro(owner, n, rack)
                 if p is not None:
-                    seen.append(cache.get((getattr(rack, "name", ""), getattr(p, "name", "")), ("", False))[0])
+                    seen.append(cache.get((getattr(rack, "name", ""), getattr(p, "name", "")), ""))
             text = " \u00b7 ".join(seen)
             pick = next((d for d in eqs if getattr(d, "name", "") and (getattr(d, "name", "") + ":") in text), None)
         if pick is None:
