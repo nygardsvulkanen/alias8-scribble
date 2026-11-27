@@ -270,9 +270,10 @@ th{background:#1a1f28;color:#fff}tr:nth-child(even) td{background:#12151b}strong
 <ul>
 <li>New viewer commands (UDP 9878): <code>{"cmd": "knob", "n": 1-16, "v": 0.0-1.0}</code> sets that macro of the rack the 16 knobs show (quantized macros snap to whole steps; locked macros are refused with a status message), and <code>{"cmd": "selecttrack", "col": 0-7}</code> / <code>{"track": n}</code> / <code>{"ret": n}</code> selects a track. Knob commands that arrive in the same ~0.1 s tick are merged (only the latest value per macro is set), and up to 48 commands are read per tick (was 8). The hardware knob picks up again by itself after a mouse change (Pickup lets go when the value changes elsewhere).</li>
 </ul>
-<h2>2026-11-27 – The script sets the Alias 8's colour map</h2>
+<h2>2026-11-27 – The script checks the Alias 8's colour map</h2>
 <ul>
-<li>The buttons came out teal (and flashed blue) on every bank: the script's colour values only work with the "Ableton" colour map (0 1 2 3 4 5 6 7), and most likely the controller had another one (the separate <code>alias8-live</code> script changes the map and puts back whatever it found; the factory map is 0 7 6 5 1 4 3 2). The script now asks the Alias 8 for its colour map at start, writes it to Log.txt ("Alias 8 colour map …"), and sends the right one if it differs (after ~1.5 s without an answer it sends it anyway). Not saved in the controller. New setting <code>ALIAS8_COLOR_MAP</code> (section 10; None = leave the controller's own). The Alias 8's "setting accepted" reply is no longer logged as an unknown sysex message.</li>
+<li>The script now asks the Alias 8 for its colour map at start, writes it to Log.txt ("Alias 8 colour map …"), and sends the "Ableton" map (0 1 2 3 4 5 6 7, which the colours in section 6 need) if it differs (after ~1.5 s without an answer it sends it anyway). Not saved in the controller. New setting <code>ALIAS8_COLOR_MAP</code> (section 10; None = leave the controller's own). The Alias 8's "setting accepted" reply is no longer logged as an unknown sysex message.</li>
+<li>Why the buttons were teal (flashing blue) on every bank: not the colour map (that was right), but a factory reset of the Alias 8 (done for the alias8-live tests) had wiped the editor wizard's setup, so the controller accepted lights on any channel and showed the last bank the script lit (Perform, after 11 blue Master banks) everywhere. Fixed by running the editor wizard "For the Alias8_Live script" (banks 1–15 on channels 1–15, all 15 banks) and Save to device.</li>
 </ul>
 </body>
 </html>
