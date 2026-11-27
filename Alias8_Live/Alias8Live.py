@@ -77,6 +77,13 @@ MIX_RACK_NAME = getattr(_logic, "MIX_RACK_NAME", "Mix")
 MIX_RACK_MACRO = getattr(_logic, "MIX_RACK_MACRO", 8)
 EMPTY_RETURN_BUTTON_TO_TRACK = getattr(_logic, "EMPTY_RETURN_BUTTON_TO_TRACK", True)
 TRACK_RETURN_DOUBLE_TAP = getattr(_logic, "TRACK_RETURN_DOUBLE_TAP", True)
+# The Alias 8's colour map (sysex cmd 34): which colour each velocity range 0 / 1-3 / 4-7 / 8-15 / 16-31 / 32-63 /
+# 64-126 / 127 shows. The script's colour values (settings.py section 6) need 0 1 2 3 4 5 6 7 (the editor's
+# "Ableton" map); the factory map is 0 7 6 5 1 4 3 2, and other scripts may leave another one behind.
+ALIAS8_COLOR_MAP = getattr(_logic, "ALIAS8_COLOR_MAP", (0, 1, 2, 3, 4, 5, 6, 7))
+_A8_HEADER = (240, 0, 1, 97, 11)
+_A8_COLOR_MAP_CMD = 34
+_A8_ACK = _A8_HEADER + (127, 247)
 
 SCROLL_KEY = "alias8_offset"
 NUM_PAGES = len(PAGE_CHANNELS)
@@ -138,6 +145,10 @@ class Alias8Live(ControlSurface):
             self._create_controls()
             self._song_listeners(True)
             self._assign()
+        self._cmap_done = not ALIAS8_COLOR_MAP
+        if ALIAS8_COLOR_MAP:
+            self.schedule_message(1, self._ask_color_map)
+            self.schedule_message(15, self._color_map_fallback)
         self.schedule_message(3, lambda: self._go_page(START_PAGE_INDEX))
         self.schedule_message(2, self._ao_rebuild)   # put the controller on the start page too
         self.schedule_message(REFRESH_TICKS, self._periodic_refresh)
@@ -1540,7 +1551,33 @@ class Alias8Live(ControlSurface):
         self._send_state()
 
     # ------------------------------------------------------------------ controller map for the Scribble Strip
+    def _ask_color_map(self):
+        self._send_midi(_A8_HEADER + (7, _A8_COLOR_MAP_CMD, 247))      # "request setting 34"
+
+    def _send_color_map(self):
+        """Not saved in the controller: it lasts until the Alias 8 is switched off or another script changes it."""
+        self._cmap_done = True
+        self._send_midi(_A8_HEADER + (_A8_COLOR_MAP_CMD,) + tuple(int(c) for c in ALIAS8_COLOR_MAP) + (247,))
+        self._update_leds()
+
+    def _color_map_fallback(self):
+        if not self._cmap_done:
+            self.log_message("Alias 8 colour map: no answer, sending %s" % (tuple(ALIAS8_COLOR_MAP),))
+            self._send_color_map()
+
     def handle_sysex(self, midi_bytes):
+        m = tuple(midi_bytes)
+        if m == _A8_ACK:
+            return                                       # the Alias 8 accepted a bank / colour map
+        if len(m) >= 8 and m[:6] == _A8_HEADER + (_A8_COLOR_MAP_CMD,) and m[-1] == 247:
+            current = m[6:-1]
+            if tuple(current[:8]) == tuple(ALIAS8_COLOR_MAP):
+                self._cmap_done = True
+                self.log_message("Alias 8 colour map: %s (ok)" % (current,))
+            elif not self._cmap_done:
+                self.log_message("Alias 8 colour map was %s, sending %s" % (current, tuple(ALIAS8_COLOR_MAP)))
+                self._send_color_map()
+            return
         # The Alias 8 reports its bank when you turn the encoder: F0 00 01 61 0B 71 <bank> F7
         if tuple(midi_bytes[:6]) == ALIAS8_BANK_SYSEX and len(midi_bytes) == 8:
             bank = midi_bytes[6]

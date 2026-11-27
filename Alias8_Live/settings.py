@@ -307,6 +307,8 @@ ENCODER_CC = 42                 # the encoder in CC mode (relative)
 ENCODER_CHANNELS = tuple(range(15))  # the encoder sends on the active bank's channel, so listen on all
 ALIAS8_BANK_SYSEX = (240, 0, 1, 97, 11, 113)  # the Alias 8 sends this + the bank number when you change bank
 ALIAS8_SET_BANK_SYSEX = (240, 0, 1, 97, 11, 26)  # the script sends this + a bank number to switch the Alias 8's bank
+ALIAS8_COLOR_MAP = (0, 1, 2, 3, 4, 5, 6, 7)  # the Alias 8 colour map the script sets at start (the "Ableton" map the
+                                # colours in section 6 need; not saved in the controller). None = leave the controller's own
 
 
 # -----------------------------------------------------------------------------------------------------
