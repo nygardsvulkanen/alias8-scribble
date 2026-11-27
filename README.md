@@ -1,6 +1,6 @@
 # Alias8 Scribble – Ableton Live 12 script for the Livid Alias 8
 
-The full setup: five pages, rack macro conventions, naming marks, and the big-text display [Scribble Monitor](https://github.com/nygardsvulkanen/scribble-strip). The script folder is called `Alias8_Scribble` (was Alias8_Live until 2026-11-27) – that's the name you pick in Live. (This repo was called alias8-live until 2026-11-24; that name now belongs to a new, simpler plug-and-play script.)
+The full setup: five pages, rack macro conventions, naming marks, and the big-text display [Scribble Monitor](https://github.com/nygardsvulkanen/scribble-monitor). The script folder is called `Alias8_Scribble` (was Alias8_Live until 2026-11-27) – that's the name you pick in Live. (This repo was called alias8-live until 2026-11-24; that name now belongs to a new, simpler plug-and-play script.)
 
 Five pages, one job each. Turn the encoder to change page (bank 1–5); the top button row shows the page colour. The order below is the default: `PAGE_ORDER` in `settings.py` (section 0) puts them on other banks, and can repeat a page on up to 15 banks.
 
@@ -163,7 +163,7 @@ Section 10 (Hardware) must match what the Livid editor wrote to the controller, 
 
 ## Scribble Monitor (big-text window)
 
-Everything the script writes to Live's status bar, plus the controller state, is sent over UDP to **Scribble Monitor**, a big-text window in your browser (separate repo: `scribble-strip`). Start it with *Start Scribble Monitor.command* and open http://localhost:8643. Settings: section 12 of settings.py (`STATUS_MIRROR*`, `STATUS_CONTROL_PORT`). With the mouse you can turn the 16 macro knobs there (drag up/down, Shift = fine, or the scroll wheel) and click a track to select it; the Alias 8's knobs pick up again afterwards.
+Everything the script writes to Live's status bar, plus the controller state, is sent over UDP to **Scribble Monitor**, a big-text window in your browser (separate repo: `scribble-monitor`). Start it with *Start Scribble Monitor.command* and open http://localhost:8643. Settings: section 12 of settings.py (`STATUS_MIRROR*`, `STATUS_CONTROL_PORT`). With the mouse you can turn the 16 macro knobs there (drag up/down, Shift = fine, or the scroll wheel) and click a track to select it; the Alias 8's knobs pick up again afterwards.
 
 ## If it doesn't work
 

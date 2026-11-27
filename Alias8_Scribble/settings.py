@@ -397,7 +397,7 @@ COLOUR_EQ_RANGE = 15            # the curve shows ± this many dB
 # 12. SCRIBBLE MONITOR – mirror Live's status bar messages to a big-text window
 # -----------------------------------------------------------------------------------------------------
 # Every status bar message is also sent as a small JSON packet over UDP to this computer.
-# Start "Start Scribble Monitor.command" (in the scribble-strip repo) to see them in a browser window.
+# Start "Start Scribble Monitor.command" (in the scribble-monitor repo) to see them in a browser window.
 STATUS_MIRROR = True            # False = status bar only
 STATUS_MIRROR_HOST = "127.0.0.1"   # this computer (another computer's IP address works too)
 STATUS_MIRROR_PORT = 9877       # must match PORT_UDP in status_viewer.py
@@ -420,7 +420,7 @@ STATUS_CONTROL_PORT = 9878      # must match PORT_CONTROL in status_viewer.py
 #   "routing" = the track's MIDI To / Audio From routing as Live shows it (e.g. a port named "Protein")
 #   "track"   = the track's name ("SH-4d Bass")
 # A word counts when it is a whole word of the name, upper / lower case, spaces and dashes don't count
-# ("SH-4d", "SH 4D" and "sh4d" all match "sh4d"). Pictures: "scribble-strip/synths/<image>" (jpg or png).
+# ("SH-4d", "SH 4D" and "sh4d" all match "sh4d"). Pictures: "scribble-monitor/synths/<image>" (jpg or png).
 # The knob groups get a dark faceplate with a line under each group in the synth's "accent" colour.
 SYNTH_SOURCES = ("device", "routing", "track")
 SYNTHS = {

@@ -3,7 +3,7 @@ h1,h2,h3{color:#fff}a{color:#3ec9b0}code{background:#1c2029;padding:1px 5px;bord
 pre{background:#1c2029;padding:12px;border-radius:8px;overflow:auto}pre code{padding:0}
 table{border-collapse:collapse;margin:12px 0;font-size:.9em;display:block;overflow-x:auto}th,td{border:1px solid #2c3240;padding:6px 9px;vertical-align:top;text-align:left}
 th{background:#1a1f28;color:#fff}tr:nth-child(even) td{background:#12151b}strong{color:#fff}</style></head><body><h1>Alias8 Scribble – Ableton Live 12 script for the Livid Alias 8</h1>
-<p>The full setup: five pages, rack macro conventions, naming marks, and the big-text display <a href="https://github.com/nygardsvulkanen/scribble-strip">Scribble Monitor</a>. The script folder is called <code>Alias8_Scribble</code> (was Alias8_Live until 2026-11-27) – that's the name you pick in Live. (This repo was called alias8-live until 2026-11-24; that name now belongs to a new, simpler plug-and-play script.)</p>
+<p>The full setup: five pages, rack macro conventions, naming marks, and the big-text display <a href="https://github.com/nygardsvulkanen/scribble-monitor">Scribble Monitor</a>. The script folder is called <code>Alias8_Scribble</code> (was Alias8_Live until 2026-11-27) – that's the name you pick in Live. (This repo was called alias8-live until 2026-11-24; that name now belongs to a new, simpler plug-and-play script.)</p>
 <p>Five pages, one job each. Turn the encoder to change page (bank 1–5); the top button row shows the page colour. The order below is the default: <code>PAGE_ORDER</code> in <code>settings.py</code> (section 0) puts them on other banks, and can repeat a page on up to 15 banks.</p>
 <table>
 <thead>
@@ -334,7 +334,7 @@ th{background:#1a1f28;color:#fff}tr:nth-child(even) td{background:#12151b}strong
 </table>
 <p>Section 10 (Hardware) must match what the Livid editor wrote to the controller, so only change it together with the editor.</p>
 <h2>Scribble Monitor (big-text window)</h2>
-<p>Everything the script writes to Live's status bar, plus the controller state, is sent over UDP to <strong>Scribble Monitor</strong>, a big-text window in your browser (separate repo: <code>scribble-strip</code>). Start it with <em>Start Scribble Monitor.command</em> and open http://localhost:8643. Settings: section 12 of settings.py (<code>STATUS_MIRROR*</code>, <code>STATUS_CONTROL_PORT</code>). With the mouse you can turn the 16 macro knobs there (drag up/down, Shift = fine, or the scroll wheel) and click a track to select it; the Alias 8's knobs pick up again afterwards.</p>
+<p>Everything the script writes to Live's status bar, plus the controller state, is sent over UDP to <strong>Scribble Monitor</strong>, a big-text window in your browser (separate repo: <code>scribble-monitor</code>). Start it with <em>Start Scribble Monitor.command</em> and open http://localhost:8643. Settings: section 12 of settings.py (<code>STATUS_MIRROR*</code>, <code>STATUS_CONTROL_PORT</code>). With the mouse you can turn the 16 macro knobs there (drag up/down, Shift = fine, or the scroll wheel) and click a track to select it; the Alias 8's knobs pick up again afterwards.</p>
 <h2>If it doesn't work</h2>
 <ul>
 <li>Live writes errors to its log: <code>~/Library/Preferences/Ableton/Live 12.x.x/Log.txt</code>. Search for <code>Alias8</code>. <code>DEBUG = True</code> in <code>settings.py</code> writes the columns it sees there too.</li>
