@@ -32,7 +32,7 @@
   "enablehscroll": 1,
   "enablevscroll": 1,
   "devicewidth": 150.0,
-  "description": "A8 GR Post: put right after the compressor (pair with A8 GR Pre). Sends the gain reduction to the Scribble Strip.",
+  "description": "A8 GR Post: put right after the compressor (pair with A8 GR Pre). Sends the gain reduction to the Scribble Monitor.",
   "digest": "",
   "tags": "",
   "style": "",

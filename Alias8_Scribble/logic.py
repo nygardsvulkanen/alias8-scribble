@@ -1,4 +1,4 @@
-# Alias8_Live – program code (helper functions). The settings are in settings.py; you don't need this file.
+# Alias8_Scribble – program code (helper functions). The settings are in settings.py; you don't need this file.
 # (No Live imports here, so it can be tested outside Live.)
 
 try:
@@ -39,13 +39,13 @@ def pages_like(page):
 JUMP_PAGES = tuple(p for p in range(len(_order)) if _order[p] in [str(n).lower() for n in (globals().get("DOUBLE_TAP_JUMP_PAGES") or ())])
 PAGE_CHANNELS = tuple(range(len(_order)))            # page i = bank i+1 = MIDI channel i+1
 PAGE_LEDS = tuple(PAGE_COLORS.get(n, OFF) for n in _order) if isinstance(PAGE_COLORS, dict) else tuple(PAGE_COLORS)
-# the controller's colours as the Scribble Strip shows them
+# the controller's colours as the Scribble Monitor shows them
 LED_HEX = {OFF: str(globals().get("UNLIT_VIEWER_COLOR", "#9aa0a8")), RED: "#c8261e", GREEN: "#1e7f43", YELLOW: "#f2c12e", BLUE: "#1f5bd1",
            MAGENTA: "#b0268f", CYAN: "#0e8fa3", WHITE: "#d9dce1"}
 
 
 def page_info(page):
-    """(title, colour as #rrggbb) of a page (0-based) for the Scribble Strip."""
+    """(title, colour as #rrggbb) of a page (0-based) for the Scribble Monitor."""
     if page is None or not (0 <= page < len(_order)):
         return ("", "#9aa0a8")
     return (PAGE_NAMES.get(_order[page], _order[page].title()), LED_HEX.get(PAGE_LEDS[page], "#9aa0a8"))

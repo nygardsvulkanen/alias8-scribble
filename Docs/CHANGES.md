@@ -256,3 +256,7 @@ Open `index.html` in **Google Chrome** or **Microsoft Edge** and allow MIDI / sy
 ## 2026-11-27 – The script checks the Alias 8's colour map
 - The script now asks the Alias 8 for its colour map at start, writes it to Log.txt ("Alias 8 colour map …"), and sends the "Ableton" map (0 1 2 3 4 5 6 7, which the colours in section 6 need) if it differs (after ~1.5 s without an answer it sends it anyway). Not saved in the controller. New setting `ALIAS8_COLOR_MAP` (section 10; None = leave the controller's own). The Alias 8's "setting accepted" reply is no longer logged as an unknown sysex message.
 - Why the buttons were teal (flashing blue) on every bank: not the colour map (that was right), but a factory reset of the Alias 8 (done for the alias8-live tests) had wiped the editor wizard's setup, so the controller accepted lights on any channel and showed the last bank the script lit (Perform, after 11 blue Master banks) everywhere. Fixed by running the editor wizard "For the Alias8_Live script" (banks 1–15 on channels 1–15, all 15 banks) and Save to device.
+
+## 2026-11-27 – Script renamed to Alias8_Scribble
+- The script folder is now `Alias8_Scribble` (was `Alias8_Live`), `Alias8Live.py` → `Alias8Scribble.py`, class `Alias8Scribble`. This keeps it apart from the generic `alias8-live` script. In Live, pick **Alias8_Scribble** as the Control Surface again. Run `./check-link.sh` to create the new Remote Scripts link.
+- The big-text display is now called **Scribble Monitor** (`Start Scribble Monitor.command`, `scribble_monitor.py`).

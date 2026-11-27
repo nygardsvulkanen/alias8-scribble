@@ -1,4 +1,4 @@
-# Alias8_Live - Ableton Live 12 control surface script for the Livid Alias 8
+# Alias8_Scribble - Ableton Live 12 control surface script for the Livid Alias 8
 #
 # Pages (in the order of PAGE_ORDER in settings.py; bank N = MIDI ch N), see Ableton/README.md:
 #   perform   tracks: filter / resonance / volume; "!" returns on the right: macro 1 / macro 2 /
@@ -89,7 +89,7 @@ SCROLL_KEY = "alias8_offset"
 NUM_PAGES = len(PAGE_CHANNELS)
 
 
-class Alias8Live(ControlSurface):
+class Alias8Scribble(ControlSurface):
 
     def __init__(self, c_instance):
         ControlSurface.__init__(self, c_instance)
@@ -131,7 +131,7 @@ class Alias8Live(ControlSurface):
         self._rack_tap = bool(RACK_TAP_TOGGLE)       # Track page: tap the selected track again = its next rack
         self._rack_pending = None                    # (time, track, key): such a tap, waiting to see if it's a double-tap
         self._was_sel = {}                           # (page, column) -> the track was already selected when pressed
-        self._ctl_sock = None        # commands from the Scribble Strip
+        self._ctl_sock = None        # commands from the Scribble Monitor
         self._rlayer = None          # Returns page: the return whose sends the faders set (held or locked)
         self._rlayer_key = None      # (page, column) of its button
         self._rlatched = False       # locked with a double-tap
@@ -157,7 +157,7 @@ class Alias8Live(ControlSurface):
 
     # ------------------------------------------------------------------ status bar mirror
     def show_message(self, message):
-        """Live's status bar, and the same text as JSON over UDP for the Scribble Strip (STATUS_MIRROR)."""
+        """Live's status bar, and the same text as JSON over UDP for the Scribble Monitor (STATUS_MIRROR)."""
         ControlSurface.show_message(self, message)
         self._mirror(message)
         self._mirror_extra = None
@@ -533,7 +533,7 @@ class Alias8Live(ControlSurface):
                     way = pickup_hint(param.value, param.min, param.max, value)
                     self._mirror_extra = {"pickup": True, "control": round(value / 127.0, 3),
                                           "target": self._norm(param), "macro": self._macro_index(page, row, i),
-                                          "cell": [i, row]}   # for the Scribble Strip's meter
+                                          "cell": [i, row]}   # for the Scribble Monitor's meter
                     self.show_message("Alias 8: %s - turn %s to %s" % (self._label(owner, param), way, self._value_text(param)))
                 return
             snap = self._target_snapshot(param) if SHOW_MACRO_TARGETS else None
@@ -650,7 +650,7 @@ class Alias8Live(ControlSurface):
 
     @staticmethod
     def _norm(param):
-        """The parameter's value as 0.0-1.0 (for the Scribble Strip's pickup meter)."""
+        """The parameter's value as 0.0-1.0 (for the Scribble Monitor's pickup meter)."""
         try:
             span = float(param.max - param.min) or 1.0
             return round(max(0.0, min(1.0, (param.value - param.min) / span)), 3)
@@ -1550,7 +1550,7 @@ class Alias8Live(ControlSurface):
                 self._send_bottom(p, i)
         self._send_state()
 
-    # ------------------------------------------------------------------ controller map for the Scribble Strip
+    # ------------------------------------------------------------------ controller map for the Scribble Monitor
     def _ask_color_map(self):
         self._send_midi(_A8_HEADER + (7, _A8_COLOR_MAP_CMD, 247))      # "request setting 34"
 
@@ -1879,7 +1879,7 @@ class Alias8Live(ControlSurface):
         return out
 
     def _poll_control(self):
-        """Commands from the Scribble Strip (UDP, JSON): {"cmd": "returns", ...}, {"cmd": "nextrack"},
+        """Commands from the Scribble Monitor (UDP, JSON): {"cmd": "returns", ...}, {"cmd": "nextrack"},
         {"cmd": "racktap", "on": true/false}."""
         sock = self._ctl_sock
         if sock is None:
@@ -1975,7 +1975,7 @@ class Alias8Live(ControlSurface):
         self._state_dirty = True
 
     def _viewer_command(self, msg):
-        """One command from the Scribble Strip (not "knob": _poll_control gathers those)."""
+        """One command from the Scribble Monitor (not "knob": _poll_control gathers those)."""
         if not isinstance(msg, dict):
             return
         if msg.get("cmd") == "selecttrack":                             # a click on a column / track in the viewer
@@ -2031,7 +2031,7 @@ class Alias8Live(ControlSurface):
         self._udp(json.dumps({"type": "meters", "levels": levels}))
 
     def _send_state(self):
-        """Send the 8 columns of the current page (button colours, selected track) to the Scribble Strip."""
+        """Send the 8 columns of the current page (button colours, selected track) to the Scribble Monitor."""
         if not STATUS_MIRROR:
             return
         page = getattr(self, "_last_page", None)

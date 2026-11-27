@@ -1,8 +1,8 @@
 # =====================================================================================================
-#  Alias8_Live – SETTINGS
+#  Alias8_Scribble – SETTINGS
 #
 #  Everything you might want to change is in this file. Change a value, save, and restart Live
-#  (or choose "None" and then "Alias8_Live" again under Control Surface).
+#  (or choose "None" and then "Alias8_Scribble" again under Control Surface).
 #  You never need to open the other files.
 #
 #  CONTENTS
@@ -18,7 +18,7 @@
 #    9. Encoder, tempo, scrolling . what the encoder does in CC mode
 #   10. Hardware .................. only change together with the Livid editor
 #   11. Troubleshooting ........... DEBUG
-#   12. Scribble Strip ............ mirror the status bar to a big-text window
+#   12. Scribble Monitor ............ mirror the status bar to a big-text window
 #   13. Knob group names .......... what the viewer calls the 4 knob groups, per kind of rack
 #   14. Synth pictures ............ which synth and role a track is (picture + graphic behind the viewer's knobs)
 #
@@ -56,7 +56,7 @@
 # -----------------------------------------------------------------------------------------------------
 # Which page is on which bank of the Alias 8: the first name = bank 1, the second = bank 2 ...
 # Reorder the names to reorder the pages; leave a name out to drop that page. Each page keeps its own
-# colour (PAGE_COLORS, section 6) wherever it is, and the Scribble Strip follows by itself.
+# colour (PAGE_COLORS, section 6) wherever it is, and the Scribble Monitor follows by itself.
 # The names: "perform", "track", "returns", "master", "mix". A name can be used more than once (up to 15
 # pages = the Alias 8's 15 banks), e.g. several "master" banks in a row: each works like that page.
 # More pages than banks 1-5? Run the editor's setup wizard with "All 15 banks" so every bank sends right.
@@ -77,9 +77,9 @@ COLUMN_PREFIX = "!"
 SEND_PREFIX = "#"
 MAX_RETURN_COLUMNS = 4          # Perform page: at most this many "!" return columns (each one takes a track column)
 # Pages that start with their return columns hidden (all 8 columns tracks), e.g. ("perform",) or
-# ("perform", "track"). The ◀ / ▶ RET arrow in the Scribble Strip's fader legend switches each page while you play.
+# ("perform", "track"). The ◀ / ▶ RET arrow in the Scribble Monitor's fader legend switches each page while you play.
 HIDE_RETURN_COLUMNS = ()
-# Which returns the Perform and Track pages start with (R in the Scribble Strip, or its RET button, steps through them):
+# Which returns the Perform and Track pages start with (R in the Scribble Monitor, or its RET button, steps through them):
 #   "all" = the "!" and "#" returns, "!" = only the "!" returns, "none" = no return columns (8 tracks).
 # A page listed in HIDE_RETURN_COLUMNS above starts with "none".
 RETURN_COLUMNS_START = {"perform": "!", "track": "all"}
@@ -127,7 +127,7 @@ TRACK_RETURN_DOUBLE_TAP = True
 # Returns page: a bottom button in a column without a return = the Track page.
 EMPTY_RETURN_BUTTON_TO_TRACK = True
 
-# The page the Alias 8 and the Scribble Strip start on when Live loads the script (a page name from PAGE_ORDER).
+# The page the Alias 8 and the Scribble Monitor start on when Live loads the script (a page name from PAGE_ORDER).
 START_PAGE = "track"
 
 
@@ -140,7 +140,7 @@ START_PAGE = "track"
 MAX_TRACK_PAGE_RETURNS = 8      # at most this many return columns on the Track page
 
 # Several racks on a track (e.g. an instrument rack and an effect rack): the 16 knobs show one at a time.
-# Tap the selected track's bottom button again (Track page) = its next rack; S in the Scribble Strip, or a click
+# Tap the selected track's bottom button again (Track page) = its next rack; S in the Scribble Monitor, or a click
 # on the rack name there, does the same (also on the Returns and Master pages). The Perform page always uses the
 # first rack, but finds * / ** macros in any rack. The viewer's settings window can switch the tap on and off.
 RACK_TAP_TOGGLE = True          # False = only the viewer switches racks
@@ -214,13 +214,13 @@ OFF, RED, GREEN, YELLOW, BLUE, MAGENTA, CYAN, WHITE = 0, 1, 4, 8, 16, 32, 64, 12
 # (Track colours from Live are matched to the closest one: orange -> red, purple -> pink, grey -> white.)
 
 # Top button row colour of each page when the track isn't muted or soloed (shows which page you're on).
-# The Scribble Strip uses the same colours. Each page keeps its colour wherever it is in PAGE_ORDER.
+# The Scribble Monitor uses the same colours. Each page keeps its colour wherever it is in PAGE_ORDER.
 PAGE_COLORS = {"perform": CYAN,      # teal 
                "track": OFF,         # unlit (UNLIT_VIEWER_COLOR in the viewer)
                "returns": YELLOW,
                "master": BLUE,
                "mix": GREEN}
-UNLIT_VIEWER_COLOR = "#4a4f57"   # how a page with OFF looks in the Scribble Strip (any colour code; the controller stays unlit)
+UNLIT_VIEWER_COLOR = "#4a4f57"   # how a page with OFF looks in the Scribble Monitor (any colour code; the controller stays unlit)
 SOLO_COLOR = BLUE               # top button of a soloed track (muted = red)
 ARM_COLOR = RED                 # bottom button of an armed track
 
@@ -256,7 +256,7 @@ REFRESH_TICKS = 20              # re-send all lights every ~2 s, so they come ba
 PICKUP = True                   # False = values jump straight to the control's position
 PICKUP_HINTS = True             # while waiting for pickup, Live's status bar says which way to turn
 SHOW_VALUES = True              # Live's status bar shows what you're turning and its value
-SHOW_MACRO_TARGETS = False      # the Scribble Strip shows, under a macro's value, which device parameters it moves
+SHOW_MACRO_TARGETS = False      # the Scribble Monitor shows, under a macro's value, which device parameters it moves
                                 # (off: Live doesn't report the values of macro-mapped parameters, so it never finds any)
 # Auto-off: a device inside a rack whose Dry/Wet is on a macro switches off when the macro turns it fully dry,
 # and back on when you turn it up again (saves CPU; works from the Alias 8, the mouse and automation).
@@ -318,9 +318,9 @@ DEBUG = False                   # True = write what the script sees to Live's Lo
 
 
 # -----------------------------------------------------------------------------------------------------
-# 13. KNOB GROUP NAMES (Scribble Strip)
+# 13. KNOB GROUP NAMES (Scribble Monitor)
 # -----------------------------------------------------------------------------------------------------
-# What the Scribble Strip calls the four knob groups (macros 1-4, 5-8, 9-12, 13-16). The script looks at the rack
+# What the Scribble Monitor calls the four knob groups (macros 1-4, 5-8, 9-12, 13-16). The script looks at the rack
 # the knobs show and picks the names for its kind:
 #   "instrument" = an Instrument Rack, "drum" = a Drum Rack, "effect" = an Audio Effect Rack on a track,
 #   "bus" = an Audio Effect Rack on a group track, "return" = a return track's rack, "master" = the Master's rack,
@@ -354,7 +354,7 @@ RACK_LAYOUTS = {
 # 1 = macros 1-4, 2 = 5-8, 3 = 9-12, 4 = 13-16, 0 = none.
 GR_QUADRANT = {"instrument": 2, "drum": 2, "effect": 2, "bus": 2, "return": 3, "master": 2, "midi": 0}
 
-# The standard colours of the knob groups in the Scribble Strip (hex). Track racks use orange, green, blue, purple
+# The standard colours of the knob groups in the Scribble Monitor (hex). Track racks use orange, green, blue, purple
 # for macros 1-4, 5-8, 9-12, 13-16; returns and the master use blue, orange, green, purple; RACK_LAYOUTS picks
 # them by name. Change a value here and every group in that colour changes.
 QUADRANT_COLOURS = {"blue": "#2F6EA5", "orange": "#C0612B", "green": "#4E8A3A", "purple": "#7A4A9A"}
@@ -394,10 +394,10 @@ COLOUR_EQ_RANGE = 15            # the curve shows ± this many dB
 
 
 # -----------------------------------------------------------------------------------------------------
-# 12. SCRIBBLE STRIP – mirror Live's status bar messages to a big-text window
+# 12. SCRIBBLE MONITOR – mirror Live's status bar messages to a big-text window
 # -----------------------------------------------------------------------------------------------------
 # Every status bar message is also sent as a small JSON packet over UDP to this computer.
-# Start "Start Scribble Strip.command" (in the scribble-strip repo) to see them in a browser window.
+# Start "Start Scribble Monitor.command" (in the scribble-strip repo) to see them in a browser window.
 STATUS_MIRROR = True            # False = status bar only
 STATUS_MIRROR_HOST = "127.0.0.1"   # this computer (another computer's IP address works too)
 STATUS_MIRROR_PORT = 9877       # must match PORT_UDP in status_viewer.py
@@ -409,7 +409,7 @@ STATUS_CONTROL_PORT = 9878      # must match PORT_CONTROL in status_viewer.py
 
 
 # -----------------------------------------------------------------------------------------------------
-# 14. SYNTH PICTURES (Scribble Strip)
+# 14. SYNTH PICTURES (Scribble Monitor)
 # -----------------------------------------------------------------------------------------------------
 # Behind the 16 knobs the viewer shows a faded picture of the synth the selected track plays, and on top of it
 # a graphic for the track's role (lead = lightning bolt, arp = piano-roll steps, texture = neurons ...).
